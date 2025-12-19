@@ -1,0 +1,478 @@
+import React, { useState, useEffect } from 'react';
+import { X, Edit, Calendar, Building, Banknote, Wallet, IndianRupee, Save, Loader } from 'lucide-react';
+
+const ComprehensiveEditModal = ({ 
+  isOpen, 
+  onClose, 
+  transaction,
+  onUpdate,
+  databaseCategories = [],
+  accounts = [],
+  loading = false 
+}) => {
+  const [formData, setFormData] = useState({
+    // Category selection
+    categoryId: '',
+    
+    // Remarks
+    remarks: '',
+    
+    
+    // Manual transaction fields
+    amount: '',
+    type: 'expense',
+    date: '',
+    description: '',
+    accountId: '',
+    isCashTransaction: true
+  });
+
+  const [errors, setErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isManualTransaction, setIsManualTransaction] = useState(false);
+
+  useEffect(() => {
+    if (isOpen && transaction) {
+      // Check if this is a manual transaction
+      const isManual = transaction.sourceFile === 'MANUAL_ENTRY' || 
+                      transaction.bankName === 'MANUAL' ||
+                      (transaction.referenceNumber && transaction.referenceNumber.startsWith('MANUAL-'));
+      
+      setIsManualTransaction(isManual);
+      
+      // Determine transaction type
+      const isCredit = transaction.creditAmount && transaction.creditAmount > 0;
+      const amount = transaction.creditAmount || transaction.debitAmount || 0;
+      const isCash = transaction.bankName === 'MANUAL' || transaction.sourceFile === 'MANUAL_ENTRY';
+      
+      setFormData({
+        categoryId: transaction.categoryId || '',
+        remarks: transaction.remarks || '',
+        // Manual transaction fields
+        amount: isManual ? amount.toString() : '',
+        type: isCredit ? 'income' : 'expense',
+        date: isManual ? transaction.transactionDate || '' : '',
+        description: isManual ? transaction.description || '' : '',
+        accountId: isManual ? transaction.accountId || '' : '',
+        isCashTransaction: isCash
+      });
+      
+      setErrors({});
+      setIsSubmitting(false);
+    } else if (isOpen) {
+      // Reset form
+      setFormData({
+        categoryId: '',
+        remarks: '',
+        amount: '',
+        type: 'expense',
+        date: '',
+        description: '',
+        accountId: '',
+        isCashTransaction: true
+      });
+      setErrors({});
+      setIsSubmitting(false);
+      setIsManualTransaction(false);
+    }
+  }, [isOpen, transaction]);
+
+  const validateForm = () => {
+    const newErrors = {};
+
+    // Validate manual transaction fields if it's a manual transaction
+    if (isManualTransaction) {
+      if (!formData.amount || parseFloat(formData.amount) <= 0) {
+        newErrors.amount = 'Amount is required and must be greater than 0';
+      }
+      
+      if (!formData.date) {
+        newErrors.date = 'Date is required';
+      }
+      
+      if (!formData.isCashTransaction && !formData.accountId) {
+        newErrors.accountId = 'Bank account is required when not using cash';
+      }
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    
+    try {
+      const updateData = {
+        categoryId: formData.categoryId ? parseInt(formData.categoryId) : null,
+        remarks: formData.remarks || null
+      };
+
+      // Add manual transaction fields if applicable
+      if (isManualTransaction) {
+        updateData.amount = parseFloat(formData.amount);
+        updateData.type = formData.type;
+        updateData.date = formData.date;
+        updateData.description = formData.description;
+        updateData.accountId = formData.isCashTransaction ? null : (formData.accountId || null);
+      }
+
+      await onUpdate(transaction.id, updateData);
+      onClose();
+    } catch (error) {
+      console.error('Error updating transaction:', error);
+      setErrors({ submit: 'Failed to update transaction. Please try again.' });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleInputChange = (field, value) => {
+    const updates = { [field]: value };
+    
+    
+    // When switching to cash transaction, clear account selection
+    if (field === 'isCashTransaction' && value === true) {
+      updates.accountId = '';
+    }
+    
+    setFormData(prev => ({
+      ...prev,
+      ...updates
+    }));
+
+    // Clear error when user makes changes
+    if (errors[field]) {
+      setErrors(prev => ({
+        ...prev,
+        [field]: undefined
+      }));
+    }
+    
+    // Clear account error when switching to cash transaction
+    if (field === 'isCashTransaction' && value === true && errors.accountId) {
+      setErrors(prev => ({
+        ...prev,
+        accountId: undefined
+      }));
+    }
+  };
+
+  const selectedCategory = databaseCategories.find(cat => cat.id === parseInt(formData.categoryId));
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-6">
+      <div className="bg-white rounded-2xl shadow-xl max-w-4xl w-full max-w-[96vw] lg:max-w-4xl max-h-[96vh] overflow-hidden flex flex-col">
+        {/* Header */}
+        <div className="flex items-center justify-between p-4 border-b border-gray-200">
+          <div className="flex items-center space-x-2">
+            <Edit className="h-6 w-6 text-purple-600" />
+            <h2 className="text-xl font-bold text-gray-900">Edit Transaction</h2>
+            {isManualTransaction && (
+              <span className="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+                Manual Transaction
+              </span>
+            )}
+          </div>
+          <button
+            onClick={onClose}
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+            disabled={isSubmitting}
+          >
+            <X className="h-5 w-5 text-gray-500" />
+          </button>
+        </div>
+
+        {/* Transaction Info */}
+        <div className="px-4 py-2 bg-gray-50 border-b">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <div>
+              <p className="text-xs text-gray-600">Description</p>
+              <p className="font-medium text-gray-900 text-sm">{transaction?.description || 'No description'}</p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-600">Amount</p>
+              <p className="font-medium text-sm">
+                {(transaction?.debitAmount && transaction?.debitAmount > 0) ? (
+                  <span className="text-red-600">-₹{transaction?.debitAmount?.toLocaleString('en-IN')}</span>
+                ) : (
+                  <span className="text-green-600">+₹{transaction?.creditAmount?.toLocaleString('en-IN')}</span>
+                )}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs text-gray-600">Date</p>
+              <p className="font-medium text-gray-900 text-sm">{transaction?.transactionDate}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col overflow-hidden">
+          <div className="flex-1 overflow-y-auto p-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            
+            {/* Left Column - Category Selection */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Category
+              </label>
+              <div className="grid grid-cols-2 gap-1 max-h-40 overflow-y-auto">
+                {databaseCategories
+                  .filter(category => category.isActive !== false)
+                  .map((category) => (
+                  <button
+                    key={category.id}
+                    type="button"
+                    onClick={() => handleInputChange('categoryId', category.id)}
+                    disabled={isSubmitting}
+                    className={`p-1 rounded-md border-2 transition-all duration-200 text-left disabled:opacity-50 ${
+                      parseInt(formData.categoryId) === category.id
+                        ? 'border-purple-500 bg-purple-50'
+                        : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+                    }`}
+                  >
+                    <div className="flex items-center space-x-2">
+                      <span className="text-lg" style={{ color: category.color }}>
+                        {category.icon}
+                      </span>
+                      <span className="font-medium text-gray-800 text-xs">{category.name}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+              
+              {/* Selected Category Preview */}
+              {selectedCategory && (
+                <div className="mt-2 bg-purple-50 border border-purple-200 rounded-lg p-2">
+                  <div className="flex items-center space-x-2">
+                    <span className="text-lg" style={{ color: selectedCategory.color }}>
+                      {selectedCategory.icon}
+                    </span>
+                    <span className="font-medium text-purple-900 text-sm">{selectedCategory.name}</span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Right Column - Remarks & Notes */}
+            <div>
+              <label htmlFor="remarks" className="block text-sm font-medium text-gray-700 mb-1">
+                Remarks & Notes
+              </label>
+              <textarea
+                id="remarks"
+                value={formData.remarks}
+                onChange={(e) => handleInputChange('remarks', e.target.value)}
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
+                placeholder="Add remarks or notes for this transaction..."
+                rows="2"
+                disabled={isSubmitting}
+              />
+            </div>
+          </div>
+
+
+          </div>
+
+          {/* Manual Transaction Fields */}
+          {isManualTransaction && (
+            <div className="mt-2 pt-2 border-t border-gray-200">
+              <h4 className="font-medium text-gray-900 flex items-center mb-2 text-sm">
+                <Edit className="h-3.5 w-3.5 mr-2" />
+                Manual Transaction Details
+              </h4>
+              <div className="space-y-3">
+                  
+                  {/* Amount - Full Width */}
+                  <div>
+                    <label htmlFor="amount" className="block text-sm font-medium text-gray-700 mb-1">
+                      Amount *
+                    </label>
+                    <div className="relative">
+                      <IndianRupee className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                      <input
+                        type="number"
+                        id="amount"
+                        value={formData.amount}
+                        onChange={(e) => handleInputChange('amount', e.target.value)}
+                        className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                          errors.amount ? 'border-red-500' : 'border-gray-300'
+                        }`}
+                        placeholder="0.00"
+                        step="0.01"
+                        min="0"
+                        disabled={isSubmitting}
+                      />
+                    </div>
+                    {errors.amount && (
+                      <p className="mt-1 text-sm text-red-600">{errors.amount}</p>
+                    )}
+                  </div>
+
+                  {/* Date and Description - Horizontal Layout */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                    {/* Date */}
+                    <div>
+                      <label htmlFor="date" className="block text-sm font-medium text-gray-700 mb-1">
+                        Date *
+                      </label>
+                      <div className="relative">
+                        <Calendar className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+                        <input
+                          type="date"
+                          id="date"
+                          value={formData.date}
+                          onChange={(e) => handleInputChange('date', e.target.value)}
+                          className={`w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                            errors.date ? 'border-red-500' : 'border-gray-300'
+                          }`}
+                          disabled={isSubmitting}
+                        />
+                      </div>
+                      {errors.date && (
+                        <p className="mt-1 text-sm text-red-600">{errors.date}</p>
+                      )}
+                    </div>
+
+                    {/* Description */}
+                    <div>
+                      <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+                        Description
+                      </label>
+                      <textarea
+                        id="description"
+                        value={formData.description}
+                        onChange={(e) => handleInputChange('description', e.target.value)}
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
+                        placeholder="Description for this transaction"
+                        rows="2"
+                        disabled={isSubmitting}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Payment Method - Horizontal Inline Layout */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Payment Method
+                    </label>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {/* Payment Method Radio Buttons */}
+                      <div className="flex gap-1">
+                        <label className={`relative flex items-center justify-center px-3 py-2 border rounded-lg cursor-pointer transition-colors ${
+                          formData.isCashTransaction 
+                            ? 'border-green-500 bg-green-50 text-green-700' 
+                            : 'border-gray-300 hover:bg-gray-50'
+                        }`}>
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            value="cash"
+                            checked={formData.isCashTransaction}
+                            onChange={() => handleInputChange('isCashTransaction', true)}
+                            className="sr-only"
+                            disabled={isSubmitting}
+                          />
+                          <Banknote className="h-4 w-4 mr-1" />
+                          <span className="font-medium text-sm">Cash</span>
+                        </label>
+                        <label className={`relative flex items-center justify-center px-3 py-2 border rounded-lg cursor-pointer transition-colors ${
+                          !formData.isCashTransaction 
+                            ? 'border-blue-500 bg-blue-50 text-blue-700' 
+                            : 'border-gray-300 hover:bg-gray-50'
+                        }`}>
+                          <input
+                            type="radio"
+                            name="paymentMethod"
+                            value="account"
+                            checked={!formData.isCashTransaction}
+                            onChange={() => handleInputChange('isCashTransaction', false)}
+                            className="sr-only"
+                            disabled={isSubmitting}
+                          />
+                          <Wallet className="h-4 w-4 mr-1" />
+                          <span className="font-medium text-sm">Bank Account</span>
+                        </label>
+                      </div>
+
+                      {/* Account Selection - Inline */}
+                      {!formData.isCashTransaction && (
+                        <div className="flex-1 min-w-0">
+                          <div className="relative">
+                            <Building className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
+                            <select
+                              value={formData.accountId}
+                              onChange={(e) => handleInputChange('accountId', e.target.value)}
+                              className={`w-full pl-9 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent appearance-none bg-white text-sm ${
+                                errors.accountId ? 'border-red-500' : 'border-gray-300'
+                              }`}
+                              disabled={isSubmitting}
+                            >
+                              <option value="">Select account</option>
+                              {accounts.map((account) => (
+                                <option key={account.id} value={account.id}>
+                                  {account.name} - {account.bankName}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                    {errors.accountId && (
+                      <p className="mt-1 text-sm text-red-600">{errors.accountId}</p>
+                    )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {errors.submit && (
+            <div className="mx-4 mt-2 p-2 bg-red-50 border border-red-200 rounded-lg">
+              <p className="text-sm text-red-600">{errors.submit}</p>
+            </div>
+          )}
+
+          <div className="flex space-x-3 p-4 border-t border-gray-200 bg-gray-50">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors"
+              disabled={isSubmitting}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:shadow-lg transform hover:scale-[1.02] font-medium transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:hover:shadow-none flex items-center justify-center space-x-2"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader className="h-4 w-4 animate-spin" />
+                  <span>Updating...</span>
+                </>
+              ) : (
+                <>
+                  <Save className="h-4 w-4" />
+                  <span>Update Transaction</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default ComprehensiveEditModal;

@@ -1,0 +1,100 @@
+import React from 'react';
+import { render } from '@testing-library/react';
+import CategoryReport from './CategoryReport';
+
+// Mock the reportAnalytics utility
+jest.mock('../../utils/reportAnalytics', () => ({
+  calculateCategoryAnalytics: jest.fn(() => ({
+    categoryBreakdown: [
+      {
+        id: '1',
+        name: 'Food',
+        icon: '🍔',
+        color: '#FF6B6B',
+        amount: 5000,
+        count: 25,
+        percentage: '45.5',
+        averagePerTransaction: 200
+      },
+      {
+        id: '2',
+        name: 'Transportation',
+        icon: '🚗',
+        color: '#4ECDC4',
+        amount: 3000,
+        count: 15,
+        percentage: '27.3',
+        averagePerTransaction: 200
+      },
+      {
+        id: '3',
+        name: 'Entertainment',
+        icon: '🎬',
+        color: '#45B7D1',
+        amount: 2000,
+        count: 10,
+        percentage: '18.2',
+        averagePerTransaction: 200
+      }
+    ],
+    totalCategorized: 10000,
+    uncategorizedAmount: 1000,
+    topCategory: {
+      id: '1',
+      name: 'Food',
+      amount: 5000,
+      percentage: '45.5'
+    },
+    insights: []
+  })),
+  formatCurrency: jest.fn(amount => `₹${amount.toLocaleString()}`)
+}));
+
+describe('CategoryReport Sorting', () => {
+  const mockTransactions = [
+    {
+      id: '1',
+      categoryId: '1',
+      categoryName: 'Food',
+      amount: 200,
+      isExpense: true,
+      transactionDate: '2024-01-01'
+    }
+  ];
+
+  const mockCategories = [
+    { id: '1', name: 'Food', icon: '🍔' },
+    { id: '2', name: 'Transportation', icon: '🚗' },
+    { id: '3', name: 'Entertainment', icon: '🎬' }
+  ];
+
+  test('renders CategoryReport with sortable table headers', () => {
+    const { getByText } = render(
+      <CategoryReport
+        transactions={mockTransactions}
+        databaseCategories={mockCategories}
+      />
+    );
+
+    // Check that all sortable column headers are present
+    expect(getByText('Category')).toBeInTheDocument();
+    expect(getByText('Amount')).toBeInTheDocument();
+    expect(getByText('Transactions')).toBeInTheDocument();
+    expect(getByText('Avg/Transaction')).toBeInTheDocument();
+    expect(getByText('% Total')).toBeInTheDocument();
+  });
+
+  test('renders category data in table', () => {
+    const { getByText } = render(
+      <CategoryReport
+        transactions={mockTransactions}
+        databaseCategories={mockCategories}
+      />
+    );
+
+    // Check that category data is rendered
+    expect(getByText('Food')).toBeInTheDocument();
+    expect(getByText('Transportation')).toBeInTheDocument();
+    expect(getByText('Entertainment')).toBeInTheDocument();
+  });
+});
