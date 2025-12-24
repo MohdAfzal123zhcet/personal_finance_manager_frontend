@@ -60,11 +60,18 @@ const BulkDeleteModal = ({
       });
       
       // Auto-close after 2 seconds on success
-      setTimeout(() => {
-        onClose();
-        setResult(null);
-        setIsProcessing(false);
-      }, 2000);
+     setTimeout(() => {
+  onClose();
+
+  // 🔥 IMPORTANT: parent ko bolna
+  if (result?.refreshRequired) {
+    // parent already refresh karega
+  }
+
+  setResult(null);
+  setIsProcessing(false);
+}, 1500);
+
       
     } catch (error) {
       console.error('Error during bulk delete:', error);
@@ -152,8 +159,9 @@ const BulkDeleteModal = ({
             <div>
               <h3 className="font-semibold text-red-800 mb-2">Warning: Permanent Deletion</h3>
               <p className="text-red-700 text-sm">
-                This action will permanently delete the selected manual transactions and cannot be undone.
-                Imported transactions cannot be deleted and will be excluded.
+               This action will delete the selected transactions.
+                   You can re-upload the same file later if needed.
+
               </p>
             </div>
           </div>

@@ -1334,44 +1334,41 @@ const PersonalFinanceApp = () => {
       setBulkCategorizeLoading(false);
     }
   };
+const handleBulkDeleteTransactions = async (transactionIds) => {
+  try {
+    const response = await fetch(`${API_BASE_URL}/bulk-delete`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+      },
+      body: JSON.stringify({
+        transactionIds: transactionIds
+      })
+    });
 
-  const handleBulkDeleteTransactions = async (transactionIds) => {
-    try {
-      const response = await fetch(`${API_BASE_URL}/bulk-delete`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('authToken')}`
-        },
-        body: JSON.stringify({
-          transactionIds: transactionIds
-        })
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to bulk delete transactions');
-      }
-
-      const result = await response.json();
-      
-      // Update local state by removing successfully deleted transactions
-      setTransactions(prevTransactions => {
-        return prevTransactions.filter(transaction => 
-          !result.deletedTransactionIds.includes(transaction.id)
-        );
-      });
-
-      // Clear selections and close modal
-      setSelectedTransactions([]);
-      setShowBulkDeleteModal(false);
-
-      return result;
-    } catch (error) {
-      console.error('Bulk delete failed:', error);
-      throw error;
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || 'Failed to bulk delete transactions');
     }
-  };
+
+    const result = await response.json();
+
+    // ✅ 1. Close modal & clear selection
+    setSelectedTransactions([]);
+    setShowBulkDeleteModal(false);
+
+    // ✅ 2. HARD REFRESH – SAME AS UPLOAD FLOW
+    await fetchTransactions(selectedMonth, selectedYear, selectedFinancialYear);
+    await fetchUploadSummary();   // 🔥 totals + recent activity fix
+
+    return result;
+  } catch (error) {
+    console.error('Bulk delete failed:', error);
+    throw error;
+  }
+};
+
 
   // Helper function for pie chart
   const polarToCartesian = (centerX, centerY, radius, angleInDegrees) => {
