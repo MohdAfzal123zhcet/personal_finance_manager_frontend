@@ -134,12 +134,19 @@ const ComprehensiveEditModal = ({
       if (!formData.amount || parseFloat(formData.amount) <= 0) {
         newErrors.amount = 'Amount is required and must be greater than 0';
       }
-      
+
       if (!formData.date) {
         newErrors.date = 'Date is required';
       }
     }
-    
+
+    // Description is mandatory for manual transactions
+    if (mode === 'create' || isManualTransaction) {
+      if (!formData.description || formData.description.trim() === '') {
+        newErrors.description = 'Description is required';
+      }
+    }
+
     // Additional validation for manual transactions (account selection)
     if (isManualTransaction && !formData.isCashTransaction && !formData.accountId) {
       newErrors.accountId = 'Bank account is required when not using cash';
@@ -365,21 +372,26 @@ const ComprehensiveEditModal = ({
                 </div>
               )}
               
-              {/* Remarks & Notes - Only show in left column for manual transactions */}
+              {/* Description (Mandatory) - Show in left column for manual transactions */}
               {(mode === 'create' || isManualTransaction) && (
                 <div className="mt-4">
-                  <label htmlFor="remarks" className="block text-sm font-medium text-gray-700 mb-1">
-                    Remarks & Notes
+                  <label htmlFor="description-left" className="block text-sm font-medium text-gray-700 mb-1">
+                    Description *
                   </label>
-                  <textarea
-                    id="remarks"
-                    value={formData.remarks}
-                    onChange={(e) => handleInputChange('remarks', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none text-sm"
-                    placeholder="Add remarks or notes for this transaction..."
-                    rows="3"
+                  <input
+                    type="text"
+                    id="description-left"
+                    value={formData.description}
+                    onChange={(e) => handleInputChange('description', e.target.value)}
+                    className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm ${
+                      errors.description ? 'border-red-500' : 'border-gray-300'
+                    }`}
+                    placeholder="e.g., Grocery shopping, Salary, Rent payment"
                     disabled={isSubmitting}
                   />
+                  {errors.description && (
+                    <p className="mt-1 text-sm text-red-600">{errors.description}</p>
+                  )}
                 </div>
               )}
             </div>
@@ -557,17 +569,17 @@ const ComprehensiveEditModal = ({
                       )}
                     </div>
 
-                    {/* Description */}
+                    {/* Remarks & Notes (Optional) */}
                     <div>
-                      <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
-                        Description <span className="text-gray-500">(optional)</span>
+                      <label htmlFor="remarks-right" className="block text-sm font-medium text-gray-700 mb-1">
+                        Remarks & Notes <span className="text-gray-500">(optional)</span>
                       </label>
                       <textarea
-                        id="description"
-                        value={formData.description}
-                        onChange={(e) => handleInputChange('description', e.target.value)}
+                        id="remarks-right"
+                        value={formData.remarks}
+                        onChange={(e) => handleInputChange('remarks', e.target.value)}
                         className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none text-sm"
-                        placeholder="Description for this transaction"
+                        placeholder="Additional notes or details..."
                         rows="2"
                         disabled={isSubmitting}
                       />

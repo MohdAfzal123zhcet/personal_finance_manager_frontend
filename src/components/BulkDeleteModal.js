@@ -60,18 +60,11 @@ const BulkDeleteModal = ({
       });
       
       // Auto-close after 2 seconds on success
-     setTimeout(() => {
-  onClose();
-
-  // 🔥 IMPORTANT: parent ko bolna
-  if (result?.refreshRequired) {
-    // parent already refresh karega
-  }
-
-  setResult(null);
-  setIsProcessing(false);
-}, 1500);
-
+      setTimeout(() => {
+        onClose();
+        setResult(null);
+        setIsProcessing(false);
+      }, 2000);
       
     } catch (error) {
       console.error('Error during bulk delete:', error);

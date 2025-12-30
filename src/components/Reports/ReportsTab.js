@@ -5,18 +5,32 @@ import CategoryReport from './CategoryReport';
 import DateRangePicker from '../DateRangePicker';
 import { transactionAPI } from '../../services/api';
 
-const ReportsTab = ({ 
-  databaseCategories, 
-  formatCurrency
+const ReportsTab = ({
+  databaseCategories,
+  formatCurrency,
+  // Lifted state from parent for persistence across tab switches
+  reportSelectedMonth,
+  setReportSelectedMonth,
+  reportSelectedYear,
+  setReportSelectedYear,
+  reportSelectedFinancialYear,
+  setReportSelectedFinancialYear,
+  reportTransactions,
+  setReportTransactions,
+  isReportDataLoaded,
+  setIsReportDataLoaded
 }) => {
   const [activeReportTab, setActiveReportTab] = useState('overview');
-  
-  // Independent Reports state - completely separate from Dashboard
-  const [reportTransactions, setReportTransactions] = useState([]);
   const [reportLoading, setReportLoading] = useState(false);
-  const [reportSelectedMonth, setReportSelectedMonth] = useState('');
-  const [reportSelectedYear, setReportSelectedYear] = useState('');
-  const [reportSelectedFinancialYear, setReportSelectedFinancialYear] = useState('');
+
+  // Helper function to get current date
+  const getCurrentDate = () => {
+    const now = new Date();
+    return {
+      month: (now.getMonth() + 1).toString(),
+      year: now.getFullYear().toString()
+    };
+  };
   
   // Available periods for Reports date picker - same logic as Dashboard
   const [reportAvailablePeriods, setReportAvailablePeriods] = useState({ months: [], years: [] });
@@ -63,10 +77,13 @@ const ReportsTab = ({
     }
   };
   
-  // Load all transactions when Reports tab is first opened
+  // Load transactions only on first mount (when data hasn't been loaded yet)
   useEffect(() => {
-    fetchReportTransactions(); // Load all transactions by default
-  }, []);
+    if (!isReportDataLoaded) {
+      fetchReportTransactions(reportSelectedMonth, reportSelectedYear, reportSelectedFinancialYear);
+      setIsReportDataLoaded(true);
+    }
+  }, [isReportDataLoaded, reportSelectedMonth, reportSelectedYear, reportSelectedFinancialYear, setIsReportDataLoaded]);
   
   // Update available periods when report transactions change - same as Dashboard
   useEffect(() => {

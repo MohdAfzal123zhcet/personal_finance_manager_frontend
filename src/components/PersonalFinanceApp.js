@@ -17,6 +17,8 @@ import BulkDeleteModal from './BulkDeleteModal';
 import ReportsTab from './Reports/ReportsTab';
 import { transactionAPI, categoryAPI, accountAPI, userAPI, uploadSummaryAPI, handleApiError } from '../services/api';
 import { CATEGORIES } from '../utils/categories';
+import VersionDropdown from './VersionDropdown';
+
 
 const API_BASE_URL = `${process.env.REACT_APP_API_BASE_URL}/api/transactions`;
 
@@ -98,10 +100,17 @@ const PersonalFinanceApp = () => {
     };
   };
   
-  const [selectedMonth, setSelectedMonth] = useState(null); // Default to null to show all months of the year
+  const [selectedMonth, setSelectedMonth] = useState(getCurrentDate().month); // Default to current month
   const [selectedYear, setSelectedYear] = useState(getCurrentDate().year);
   const [selectedFinancialYear, setSelectedFinancialYear] = useState('');
-  
+
+  // Reports filter state - lifted to persist across tab switches
+  const [reportSelectedMonth, setReportSelectedMonth] = useState(getCurrentDate().month);
+  const [reportSelectedYear, setReportSelectedYear] = useState(getCurrentDate().year);
+  const [reportSelectedFinancialYear, setReportSelectedFinancialYear] = useState('');
+  const [reportTransactions, setReportTransactions] = useState([]);
+  const [isReportDataLoaded, setIsReportDataLoaded] = useState(false);
+
   // Search state
   const [searchParams, setSearchParams] = useState({
     description: null,
@@ -117,13 +126,7 @@ const PersonalFinanceApp = () => {
   
   // Track which toggles are currently being saved
   const [savingToggleIds, setSavingToggleIds] = useState(new Set());
-
-  // Server-side pagination state
-  const [currentPage, setCurrentPage] = useState(0); // 0-indexed for API
-  const [pageSize, setPageSize] = useState(100);
-  const [totalElements, setTotalElements] = useState(0);
-  const [totalPages, setTotalPages] = useState(0);
-
+  
   // Available periods for date picker
   const [availablePeriods, setAvailablePeriods] = useState({ months: [], years: [] });
 
@@ -221,31 +224,22 @@ const PersonalFinanceApp = () => {
     }
   };
 
-  const fetchTransactions = async (month = null, year = null, financialYear = null, page = currentPage, size = pageSize) => {
+  const fetchTransactions = async (month = null, year = null, financialYear = null) => {
     try {
       setLoading(true);
       setError(null);
-
+      
       // Single API tracking log
-      console.log('🔥 API CALL (PAGINATED):', { page, size, month, year, financialYear });
+      console.log('🔥 API CALL:', { month, year, financialYear });
+      
+      const response = await transactionAPI.getAllTransactions(month, year, financialYear);
 
-      // Use paginated API for better performance
-      const response = await transactionAPI.getPaginatedTransactions(page, size, month, year, financialYear);
-
-      // Extract pagination metadata and content from response
-      const { content, totalElements: total, totalPages: pages, page: currentPageNum } = response.data;
-
-      // Update transactions and pagination state
-      setTransactions(content || []);
-      setTotalElements(total || 0);
-      setTotalPages(pages || 0);
-      setCurrentPage(currentPageNum || 0);
-
-      console.log(`📄 Loaded page ${currentPageNum + 1} of ${pages} (${content?.length || 0} items, ${total} total)`);
+      // Use transactions directly from backend with native isExpense and isIncome flags
+      setTransactions(response.data || []);
     } catch (err) {
       console.error('Error fetching transactions:', err);
       let errorMessage = 'Failed to fetch transactions. ';
-
+      
       if (err.code === 'ECONNREFUSED' || err.message.includes('Network Error')) {
         errorMessage += `Backend server is not running on ${process.env.REACT_APP_API_BASE_URL || 'http://localhost:8080/pfms'}`;
       } else if (err.response) {
@@ -253,26 +247,13 @@ const PersonalFinanceApp = () => {
       } else {
         errorMessage += err.message;
       }
-
+      
       setError(errorMessage);
       throw err; // Re-throw to handle in sequential loading
     } finally {
       setLoading(false);
     }
   };
-
-  // Handler for page changes from the table component
-  const handlePageChange = useCallback((newPage) => {
-    setCurrentPage(newPage);
-    fetchTransactions(selectedMonth, selectedYear, selectedFinancialYear, newPage, pageSize);
-  }, [selectedMonth, selectedYear, selectedFinancialYear, pageSize]);
-
-  // Handler for page size changes from the table component
-  const handlePageSizeChange = useCallback((newSize) => {
-    setPageSize(newSize);
-    setCurrentPage(0); // Reset to first page when changing page size
-    fetchTransactions(selectedMonth, selectedYear, selectedFinancialYear, 0, newSize);
-  }, [selectedMonth, selectedYear, selectedFinancialYear]);
 
   const fetchUploadSummary = async () => {
     try {
@@ -592,8 +573,8 @@ const PersonalFinanceApp = () => {
       account: account
     });
     
-    // Refresh transactions list and upload summary
-    fetchTransactions();
+    // Refresh transactions list and upload summary (preserve current filter)
+    fetchTransactions(selectedMonth, selectedYear, selectedFinancialYear);
     fetchUploadSummary();
     
     // Close modal
@@ -609,9 +590,9 @@ const PersonalFinanceApp = () => {
         type: 'success',
         message: 'Manual transaction created successfully'
       });
-      
-      // Refresh transactions list
-      fetchTransactions();
+
+      // Refresh transactions list (preserve current filter)
+      fetchTransactions(selectedMonth, selectedYear, selectedFinancialYear);
       
       return response.data;
     } catch (error) {
@@ -637,8 +618,8 @@ const PersonalFinanceApp = () => {
         message: 'Transaction updated successfully'
       });
 
-      // Refresh transactions list
-      fetchTransactions();
+      // Refresh transactions list (preserve current filter)
+      fetchTransactions(selectedMonth, selectedYear, selectedFinancialYear);
       
       return response.data;
     } catch (error) {
@@ -668,8 +649,8 @@ const PersonalFinanceApp = () => {
         message: 'Transaction deleted successfully'
       });
 
-      // Refresh transactions list
-      fetchTransactions();
+      // Refresh transactions list (preserve current filter)
+      fetchTransactions(selectedMonth, selectedYear, selectedFinancialYear);
     } catch (error) {
       console.error('Error deleting transaction:', error);
       setUploadStatus({
@@ -1334,41 +1315,44 @@ const PersonalFinanceApp = () => {
       setBulkCategorizeLoading(false);
     }
   };
-const handleBulkDeleteTransactions = async (transactionIds) => {
-  try {
-    const response = await fetch(`${API_BASE_URL}/bulk-delete`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${localStorage.getItem('authToken')}`
-      },
-      body: JSON.stringify({
-        transactionIds: transactionIds
-      })
-    });
 
-    if (!response.ok) {
-      const errorData = await response.json();
-      throw new Error(errorData.error || 'Failed to bulk delete transactions');
+  const handleBulkDeleteTransactions = async (transactionIds) => {
+    try {
+      const response = await fetch(`${API_BASE_URL}/bulk-delete`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('authToken')}`
+        },
+        body: JSON.stringify({
+          transactionIds: transactionIds
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || 'Failed to bulk delete transactions');
+      }
+
+      const result = await response.json();
+      
+      // Update local state by removing successfully deleted transactions
+      setTransactions(prevTransactions => {
+        return prevTransactions.filter(transaction => 
+          !result.deletedTransactionIds.includes(transaction.id)
+        );
+      });
+
+      // Clear selections and close modal
+      setSelectedTransactions([]);
+      setShowBulkDeleteModal(false);
+
+      return result;
+    } catch (error) {
+      console.error('Bulk delete failed:', error);
+      throw error;
     }
-
-    const result = await response.json();
-
-    // ✅ 1. Close modal & clear selection
-    setSelectedTransactions([]);
-    setShowBulkDeleteModal(false);
-
-    // ✅ 2. HARD REFRESH – SAME AS UPLOAD FLOW
-    await fetchTransactions(selectedMonth, selectedYear, selectedFinancialYear);
-    await fetchUploadSummary();   // 🔥 totals + recent activity fix
-
-    return result;
-  } catch (error) {
-    console.error('Bulk delete failed:', error);
-    throw error;
-  }
-};
-
+  };
 
   // Helper function for pie chart
   const polarToCartesian = (centerX, centerY, radius, angleInDegrees) => {
@@ -1393,8 +1377,9 @@ const handleBulkDeleteTransactions = async (transactionIds) => {
                 Personal Finance Manager
               </h1>
             </div>
-            <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-3">
               {/* User Menu */}
+               <VersionDropdown />
               <div className="relative user-menu">
                 <button
                   onClick={() => setShowUserMenu(!showUserMenu)}
@@ -1615,10 +1600,20 @@ const handleBulkDeleteTransactions = async (transactionIds) => {
             </div>
           </div>
         ) : activeTab === 'reports' ? (
-          /* Reports Tab - Independent Implementation with Separate Filters */
+          /* Reports Tab - Filter state lifted to parent for persistence */
           <ReportsTab
             databaseCategories={databaseCategories}
             formatCurrency={formatCurrency}
+            reportSelectedMonth={reportSelectedMonth}
+            setReportSelectedMonth={setReportSelectedMonth}
+            reportSelectedYear={reportSelectedYear}
+            setReportSelectedYear={setReportSelectedYear}
+            reportSelectedFinancialYear={reportSelectedFinancialYear}
+            setReportSelectedFinancialYear={setReportSelectedFinancialYear}
+            reportTransactions={reportTransactions}
+            setReportTransactions={setReportTransactions}
+            isReportDataLoaded={isReportDataLoaded}
+            setIsReportDataLoaded={setIsReportDataLoaded}
           />
         ) : (
           /* Dashboard Tab - Light themed */
@@ -1890,14 +1885,6 @@ const handleBulkDeleteTransactions = async (transactionIds) => {
                   onBulkDelete={handleBulkDelete}
                   // Delete props
                   onDeleteTransaction={handleDeleteTransaction}
-                  // Server-side pagination props
-                  serverPagination={true}
-                  currentPage={currentPage}
-                  pageSize={pageSize}
-                  totalElements={totalElements}
-                  totalPages={totalPages}
-                  onPageChange={handlePageChange}
-                  onPageSizeChange={handlePageSizeChange}
                 />
               )}
             </div>
@@ -1905,179 +1892,128 @@ const handleBulkDeleteTransactions = async (transactionIds) => {
         )}
       </div>
 
-    {/* Profile Modal */}
-{showProfileModal && (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-    
-    {/* Modal Box */}
-    <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 
-                    max-h-[90vh] flex flex-col">
-
-      {/* Header */}
-      <div className="px-6 pt-6 pb-4 border-b flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-gray-800">Profile</h2>
-        <button
-          onClick={() => setShowProfileModal(false)}
-          className="text-gray-500 hover:text-gray-700"
-        >
-          <X className="h-6 w-6" />
-        </button>
-      </div>
-
-      {/* Scrollable Body */}
-      <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
-
-        {/* Avatar */}
-        <div className="text-center mb-4">
-          <div className="w-24 h-24 bg-gradient-to-r from-purple-600 to-pink-600 
-                          rounded-full flex items-center justify-center mx-auto mb-3">
-            <User className="h-12 w-12 text-white" />
-          </div>
-          <h3 className="text-xl font-semibold text-gray-800">
-            {user?.firstName} {user?.lastName}
-          </h3>
-          <p className="text-gray-500 text-sm">{user?.email}</p>
-        </div>
-
-        {/* Error / Success */}
-        {profileError && (
-          <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-            <p className="text-red-600 text-sm">{profileError}</p>
-          </div>
-        )}
-
-        {profileSuccess && (
-          <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-            <p className="text-green-600 text-sm">{profileSuccess}</p>
-          </div>
-        )}
-
-        {/* Full Name */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Full Name
-          </label>
-          <input
-            type="text"
-            value={profileForm.fullName}
-            onChange={(e) => handleProfileFormChange('fullName', e.target.value)}
-            className="w-full p-3 border border-gray-300 rounded-lg 
-                       focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-          />
-        </div>
-
-        {/* Email */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Email
-          </label>
-          <input
-            type="email"
-            value={profileForm.email}
-            onChange={(e) => handleProfileFormChange('email', e.target.value)}
-            className="w-full p-3 border border-gray-300 rounded-lg 
-                       focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-          />
-        </div>
-
-        {/* Phone */}
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">
-            Phone
-          </label>
-          <input
-            type="tel"
-            value={profileForm.phone}
-            onChange={(e) => handleProfileFormChange('phone', e.target.value)}
-            placeholder="+91 98765 43210"
-            className="w-full p-3 border border-gray-300 rounded-lg 
-                       focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-          />
-        </div>
-
-        {/* Change Password */}
-        <div className="border-t pt-4 mt-6">
-          <h4 className="text-lg font-medium text-gray-800 mb-2">
-            Change Password
-          </h4>
-          <p className="text-sm text-gray-500 mb-3">
-            Leave blank to keep current password
-          </p>
-
-          <div className="space-y-3">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Current Password
-              </label>
-              <input
-                type="password"
-                value={passwordForm.currentPassword}
-                onChange={(e) =>
-                  handlePasswordFormChange('currentPassword', e.target.value)
-                }
-                className="w-full p-3 border border-gray-300 rounded-lg 
-                           focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              />
+      {/* Profile Modal */}
+      {showProfileModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6 transform transition-all duration-300">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-bold text-gray-800">Profile</h2>
+              <button
+                onClick={() => setShowProfileModal(false)}
+                className="text-gray-500 hover:text-gray-700 transition-colors"
+              >
+                <X className="h-6 w-6" />
+              </button>
             </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                New Password
-              </label>
-              <input
-                type="password"
-                value={passwordForm.newPassword}
-                onChange={(e) =>
-                  handlePasswordFormChange('newPassword', e.target.value)
-                }
-                placeholder="Min 6 characters"
-                className="w-full p-3 border border-gray-300 rounded-lg 
-                           focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              />
+            
+            <div className="text-center mb-6">
+              <div className="w-24 h-24 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                <User className="h-12 w-12 text-white" />
+              </div>
+              <h3 className="text-xl font-semibold text-gray-800">{user?.firstName} {user?.lastName}</h3>
+              <p className="text-gray-500">{user?.email}</p>
             </div>
+            
+            <div className="space-y-4">
+              {/* Error/Success Messages */}
+              {profileError && (
+                <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                  <p className="text-red-600 text-sm">{profileError}</p>
+                </div>
+              )}
+              {profileSuccess && (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                  <p className="text-green-600 text-sm">{profileSuccess}</p>
+                </div>
+              )}
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Confirm New Password
-              </label>
-              <input
-                type="password"
-                value={passwordForm.confirmPassword}
-                onChange={(e) =>
-                  handlePasswordFormChange('confirmPassword', e.target.value)
-                }
-                className="w-full p-3 border border-gray-300 rounded-lg 
-                           focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-              />
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                <input
+                  type="text"
+                  value={profileForm.fullName}
+                  onChange={(e) => handleProfileFormChange('fullName', e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <input
+                  type="email"
+                  value={profileForm.email}
+                  onChange={(e) => handleProfileFormChange('email', e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                <input
+                  type="tel"
+                  value={profileForm.phone}
+                  onChange={(e) => handleProfileFormChange('phone', e.target.value)}
+                  placeholder="+91 98765 43210"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                />
+              </div>
+              
+              {/* Password Change Section */}
+              <div className="border-t pt-4 mt-6">
+                <h4 className="text-lg font-medium text-gray-800 mb-3">Change Password</h4>
+                <p className="text-sm text-gray-500 mb-3">Leave blank to keep current password</p>
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+                    <input
+                      type="password"
+                      value={passwordForm.currentPassword}
+                      onChange={(e) => handlePasswordFormChange('currentPassword', e.target.value)}
+                      placeholder="Enter current password"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                    <input
+                      type="password"
+                      value={passwordForm.newPassword}
+                      onChange={(e) => handlePasswordFormChange('newPassword', e.target.value)}
+                      placeholder="Enter new password (min 6 characters)"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+                    <input
+                      type="password"
+                      value={passwordForm.confirmPassword}
+                      onChange={(e) => handlePasswordFormChange('confirmPassword', e.target.value)}
+                      placeholder="Confirm new password"
+                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex space-x-3 mt-6">
+              <button
+                onClick={() => setShowProfileModal(false)}
+                disabled={profileLoading}
+                className="flex-1 px-4 py-2 text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleProfileSave}
+                disabled={profileLoading}
+                className="flex-1 px-4 py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg hover:shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {profileLoading ? 'Saving...' : 'Save Changes'}
+              </button>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Footer (Fixed) */}
-      <div className="px-6 py-4 border-t bg-white flex gap-3">
-        <button
-          onClick={() => setShowProfileModal(false)}
-          className="flex-1 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200"
-        >
-          Cancel
-        </button>
-
-        <button
-          onClick={handleProfileSave}
-          disabled={profileLoading}
-          className="flex-1 py-2 rounded-lg text-white 
-                     bg-gradient-to-r from-purple-600 to-pink-600 
-                     hover:shadow-lg disabled:opacity-50"
-        >
-          {profileLoading ? 'Saving...' : 'Save Changes'}
-        </button>
-      </div>
-
-    </div>
-  </div>
-)}
-
+      )}
 
       {/* Settings Modal */}
       {showSettingsModal && (

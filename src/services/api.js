@@ -35,27 +35,15 @@ api.interceptors.response.use(
 
 // Transaction API endpoints
 export const transactionAPI = {
-  // Get all transactions (with optional date filtering) - LEGACY: Use getPaginatedTransactions for better performance
+  // Get all transactions (with optional date filtering)
   getAllTransactions: (month = null, year = null, financialYear = null) => {
     const params = new URLSearchParams();
     if (month && month !== '' && month !== null) params.append('month', month);
     if (year && year !== '' && year !== null) params.append('year', year);
     if (financialYear && financialYear !== '' && financialYear !== null) params.append('financialYear', financialYear);
-
+    
     const queryString = params.toString();
     return api.get(`/api/transactions${queryString ? `?${queryString}` : ''}`);
-  },
-
-  // Get paginated transactions (OPTIMIZED - Use this for transaction list)
-  getPaginatedTransactions: (page = 0, size = 100, month = null, year = null, financialYear = null) => {
-    const params = new URLSearchParams();
-    params.append('page', page);
-    params.append('size', size);
-    if (month && month !== '' && month !== null) params.append('month', month);
-    if (year && year !== '' && year !== null) params.append('year', year);
-    if (financialYear && financialYear !== '' && financialYear !== null) params.append('financialYear', financialYear);
-
-    return api.get(`/api/transactions/paginated?${params.toString()}`);
   },
 
   // Get transactions by account number
@@ -497,5 +485,17 @@ export const autoCategorizationAPI = {
     });
   }
 };
+
+// =======================
+// Version API endpoints
+export const versionAPI = {
+  // Get latest versions
+  getLatestVersions: () => {
+    return api.get("/api/version");
+  }
+};
+
+
+
 
 export default api;

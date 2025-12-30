@@ -3,10 +3,10 @@ import { FileSpreadsheet, Eye, Plus, Square, CheckSquare, Tag, Trash2, Download 
 import TransactionSearchBar from './TransactionSearchBar';
 import { exportTransactionsToExcel } from '../utils/excelExport';
 
-const ResponsiveTransactionTable = ({
-  transactions,
-  formatCurrency,
-  formatDate,
+const ResponsiveTransactionTable = ({ 
+  transactions, 
+  formatCurrency, 
+  formatDate, 
   savingToggleIds,
   handleExpenseToggle,
   handleIncomeToggle,
@@ -34,15 +34,7 @@ const ResponsiveTransactionTable = ({
   onBulkCategorize,
   onBulkDelete,
   // Delete props
-  onDeleteTransaction,
-  // Server-side pagination props (optional - falls back to client-side if not provided)
-  serverPagination = false,
-  currentPage: serverCurrentPage = 0,
-  pageSize: serverPageSize = 100,
-  totalElements: serverTotalElements = 0,
-  totalPages: serverTotalPages = 0,
-  onPageChange,
-  onPageSizeChange
+  onDeleteTransaction
 }) => {
   const [visibleColumns, setVisibleColumns] = useState({
     date: true,
@@ -58,9 +50,8 @@ const ResponsiveTransactionTable = ({
 
   const [sortField, setSortField] = useState('transactionDateTime');
   const [sortDirection, setSortDirection] = useState('desc'); // 'asc' or 'desc'
-  // Local pagination state (used only for client-side pagination)
-  const [localCurrentPage, setLocalCurrentPage] = useState(1);
-  const [localPageSize, setLocalPageSize] = useState(100);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(100); // Show 100 transactions per page by default
 
 
   const toggleColumn = (column) => {
@@ -130,27 +121,16 @@ const ResponsiveTransactionTable = ({
     return sortTransactions(transactions);
   }, [transactions, sortTransactions]);
 
-  // Pagination calculations - support both server-side and client-side pagination
+  // Pagination calculations
   const totalPages = useMemo(() => {
-    if (serverPagination) {
-      return serverTotalPages;
-    }
-    return Math.ceil(sortedTransactions.length / localPageSize);
-  }, [serverPagination, serverTotalPages, sortedTransactions.length, localPageSize]);
+    return Math.ceil(sortedTransactions.length / pageSize);
+  }, [sortedTransactions.length, pageSize]);
 
   const paginatedTransactions = useMemo(() => {
-    if (serverPagination) {
-      // Server-side pagination: transactions are already paginated from the API
-      return sortedTransactions;
-    }
-    // Client-side pagination: slice the sorted transactions
-    const startIndex = (localCurrentPage - 1) * localPageSize;
-    const endIndex = startIndex + localPageSize;
+    const startIndex = (currentPage - 1) * pageSize;
+    const endIndex = startIndex + pageSize;
     return sortedTransactions.slice(startIndex, endIndex);
-  }, [serverPagination, sortedTransactions, localCurrentPage, localPageSize]);
-
-  // Total elements for display
-  const displayTotalElements = serverPagination ? serverTotalElements : sortedTransactions.length;
+  }, [sortedTransactions, currentPage, pageSize]);
 
   const visibleTransactionIds = useMemo(() => {
     return paginatedTransactions.map(t => t.id);
@@ -448,7 +428,9 @@ const ResponsiveTransactionTable = ({
           <table className="w-full table-fixed divide-y divide-gray-200">
             <thead className="bg-gradient-to-r from-purple-50 to-pink-50">
               <tr>
-                <th className="px-3 py-3 text-left w-12">
+              <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase w-10">
+
+
                   <button
                     onClick={handleSelectAll}
                     className="flex items-center justify-center w-5 h-5 border-2 border-gray-300 rounded transition-colors hover:border-purple-500"
@@ -513,13 +495,14 @@ const ResponsiveTransactionTable = ({
                     </th>
                   )}
                   {visibleColumns.toggle && (
-                    <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-24">
-                      Type
-                    </th>
+                   <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-40">
+  Transaction Type
+</th>
+
                   )}
                   {visibleColumns.remarks && (
                     <th
-                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-40"
+                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-28"
                       onClick={() => handleSort('remarks')}
                     >
                       <div className="flex items-center space-x-1">
@@ -553,7 +536,8 @@ const ResponsiveTransactionTable = ({
                         isTransactionSelected(transaction.id) ? 'bg-purple-50 border-l-4 border-purple-500' : 'hover:bg-gray-50 cursor-pointer'
                       }`}
                     >
-                      <td className="px-3 py-4 whitespace-nowrap">
+                      <td className="px-2 py-4 whitespace-nowrap">
+
                         <input
                           type="checkbox"
                           checked={isTransactionSelected(transaction.id)}
@@ -591,7 +575,8 @@ const ResponsiveTransactionTable = ({
                         </td>
                       )}
                       {visibleColumns.amount && (
-                        <td className="px-3 py-4 whitespace-nowrap text-sm">
+                       <td className="px-3 py-4 text-sm w-[260px] overflow-hidden whitespace-nowrap">
+
                           {(transaction.debitAmount && transaction.debitAmount > 0) ? (
                             <span className="text-red-600 font-medium">
                               -{formatCurrency(transaction.debitAmount)}
@@ -613,10 +598,20 @@ const ResponsiveTransactionTable = ({
                               className={category.isActive === false ? 'grayscale opacity-60' : ''}
                             >
                               {category.icon}
-                            </span>
-                            <span className={`${category.isActive === false ? 'text-gray-500 line-through' : 'text-gray-700'}`}>
-                              {category.name}
-                            </span>
+                              </span>
+
+<span
+  className={`inline-block max-w-[160px] truncate whitespace-nowrap ${
+    category.isActive === false ? 'text-gray-500 line-through' : 'text-gray-700'
+  }`}
+  title={category.name}
+>
+
+  {category.name}
+</span>
+
+
+
                             {category.isActive === false && (
                               <span 
                                 className="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600"
@@ -637,7 +632,9 @@ const ResponsiveTransactionTable = ({
                         </td>
                       )}
                       {visibleColumns.toggle && (
-                        <td className="px-3 py-4 whitespace-nowrap text-sm">
+                      <td className="px-3 py-4 text-sm w-[180px] whitespace-nowrap">
+
+
                           {(() => {
                             const isCredit = transaction.creditAmount && transaction.creditAmount > 0;
                             const toggleHandler = isCredit ? handleIncomeToggle : handleExpenseToggle;
@@ -689,26 +686,28 @@ const ResponsiveTransactionTable = ({
                                     </div>
                                   )}
                                 </div>
-                                <span 
-                                  className="ml-2 text-xs text-gray-400"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  {savingToggleIds.has(transaction.id) ? 'Saving...' : toggleLabel}
-                                </span>
+                               <span
+  className="ml-2 text-xs text-gray-500 whitespace-nowrap"
+  title={toggleLabel}
+>
+  {savingToggleIds.has(transaction.id) ? 'Saving...' : toggleLabel}
+</span>
+
                               </label>
                             );
                           })()}
                         </td>
                       )}
                       {visibleColumns.remarks && (
-                        <td className="px-3 py-4 text-sm text-gray-700">
+                        <td className="px-3 py-4 text-sm w-[180px] overflow-hidden">
+
                           <div className="w-full">
                             {transaction.remarks ? (
                               <p className="text-blue-600 italic truncate" title={transaction.remarks}>
                                 📝 {transaction.remarks}
                               </p>
                             ) : (
-                              <span className="text-gray-400 text-xs">No remarks</span>
+                              <span className="text-xs text-gray-400 whitespace-nowrap">No remarks</span>
                             )}
                           </div>
                         </td>
@@ -772,16 +771,11 @@ const ResponsiveTransactionTable = ({
         <div className="flex items-center justify-between px-4 py-3 border-t border-gray-200 bg-gray-50">
           <div className="flex items-center space-x-2 text-sm text-gray-700">
             <span>Show</span>
-            <select
-              value={serverPagination ? serverPageSize : localPageSize}
+            <select 
+              value={pageSize} 
               onChange={(e) => {
-                const newSize = Number(e.target.value);
-                if (serverPagination && onPageSizeChange) {
-                  onPageSizeChange(newSize);
-                } else {
-                  setLocalPageSize(newSize);
-                  setLocalCurrentPage(1); // Reset to first page when changing page size
-                }
+                setPageSize(Number(e.target.value));
+                setCurrentPage(1); // Reset to first page when changing page size
               }}
               className="border border-gray-300 rounded px-2 py-1"
             >
@@ -792,74 +786,50 @@ const ResponsiveTransactionTable = ({
             </select>
             <span>per page</span>
             <span className="ml-4">
-              {serverPagination ? (
-                <>Showing {(serverCurrentPage * serverPageSize) + 1} to {Math.min((serverCurrentPage + 1) * serverPageSize, displayTotalElements)} of {displayTotalElements} transactions</>
-              ) : (
-                <>Showing {((localCurrentPage - 1) * localPageSize) + 1} to {Math.min(localCurrentPage * localPageSize, displayTotalElements)} of {displayTotalElements} transactions</>
-              )}
+              Showing {((currentPage - 1) * pageSize) + 1} to {Math.min(currentPage * pageSize, sortedTransactions.length)} of {sortedTransactions.length} transactions
             </span>
           </div>
-
+          
           <div className="flex items-center space-x-2">
             <button
-              onClick={() => {
-                if (serverPagination && onPageChange) {
-                  onPageChange(Math.max(0, serverCurrentPage - 1));
-                } else {
-                  setLocalCurrentPage(prev => Math.max(1, prev - 1));
-                }
-              }}
-              disabled={serverPagination ? serverCurrentPage === 0 : localCurrentPage === 1}
+              onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+              disabled={currentPage === 1}
               className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Previous
             </button>
-
+            
             <div className="flex items-center space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(pageNum => {
-                // For server pagination, currentPage is 0-indexed; for local it's 1-indexed
-                const displayCurrentPage = serverPagination ? serverCurrentPage + 1 : localCurrentPage;
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => {
                 // Show first page, last page, current page, and pages around current page
-                const showPage = pageNum === 1 || pageNum === totalPages || Math.abs(pageNum - displayCurrentPage) <= 2;
-                const showEllipsis = (pageNum === 2 && displayCurrentPage > 4) || (pageNum === totalPages - 1 && displayCurrentPage < totalPages - 3);
-
+                const showPage = page === 1 || page === totalPages || Math.abs(page - currentPage) <= 2;
+                const showEllipsis = page === 2 && currentPage > 4 || page === totalPages - 1 && currentPage < totalPages - 3;
+                
                 if (showEllipsis) {
-                  return <span key={pageNum} className="px-2 text-gray-500">...</span>;
+                  return <span key={page} className="px-2 text-gray-500">...</span>;
                 }
-
+                
                 if (!showPage) return null;
-
+                
                 return (
                   <button
-                    key={pageNum}
-                    onClick={() => {
-                      if (serverPagination && onPageChange) {
-                        onPageChange(pageNum - 1); // Convert to 0-indexed for API
-                      } else {
-                        setLocalCurrentPage(pageNum);
-                      }
-                    }}
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
                     className={`px-3 py-1 text-sm border rounded ${
-                      pageNum === displayCurrentPage
-                        ? 'bg-blue-600 text-white border-blue-600'
+                      currentPage === page 
+                        ? 'bg-blue-600 text-white border-blue-600' 
                         : 'border-gray-300 hover:bg-gray-100'
                     }`}
                   >
-                    {pageNum}
+                    {page}
                   </button>
                 );
               })}
             </div>
-
+            
             <button
-              onClick={() => {
-                if (serverPagination && onPageChange) {
-                  onPageChange(Math.min(totalPages - 1, serverCurrentPage + 1));
-                } else {
-                  setLocalCurrentPage(prev => Math.min(totalPages, prev + 1));
-                }
-              }}
-              disabled={serverPagination ? serverCurrentPage >= totalPages - 1 : localCurrentPage === totalPages}
+              onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+              disabled={currentPage === totalPages}
               className="px-3 py-1 border border-gray-300 rounded text-sm hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Next

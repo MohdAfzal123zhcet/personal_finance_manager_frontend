@@ -18,7 +18,8 @@ const ManualTransactionModal = ({
       const day = String(today.getDate()).padStart(2, '0');
       return `${year}-${month}-${day}`;
     })(), // Today's date (timezone-safe)
-    description: '',
+    description: '', // Mandatory field
+    remarks: '', // Optional field for additional notes
     accountId: '',
     isCashTransaction: true, // Default to cash transaction
     isExpense: true,
@@ -41,7 +42,8 @@ const ManualTransactionModal = ({
           const day = String(today.getDate()).padStart(2, '0');
           return `${year}-${month}-${day}`;
         })(),
-        description: '',
+        description: '', // Mandatory
+        remarks: '', // Optional
         accountId: '',
         isCashTransaction: true, // Default to cash transaction
         isExpense: true,
@@ -67,6 +69,11 @@ const ManualTransactionModal = ({
       newErrors.date = 'Date is required';
     }
 
+    // Description is mandatory
+    if (!formData.description || formData.description.trim() === '') {
+      newErrors.description = 'Description is required';
+    }
+
     // Validate account selection for bank account transactions
     if (!formData.isCashTransaction && !formData.accountId) {
       newErrors.accountId = 'Bank account is required when not using cash';
@@ -90,7 +97,8 @@ const ManualTransactionModal = ({
         amount: parseFloat(formData.amount),
         type: formData.type,
         date: formData.date,
-        remarks: formData.description || undefined, // Map description to remarks
+        description: formData.description, // Mandatory description
+        remarks: formData.remarks || undefined, // Optional remarks/notes
         // For cash transactions, don't pass accountId so backend uses default CASH account
         accountId: formData.isCashTransaction ? undefined : (formData.accountId || undefined),
         isExpense: formData.isExpense,
@@ -403,20 +411,44 @@ const ManualTransactionModal = ({
             </div>
           )}
 
-          {/* Description (Optional) */}
+          {/* Description (Mandatory) */}
           <div>
             <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-2">
-              Description <span className="text-gray-500">(optional)</span>
+              Description *
+            </label>
+            <div className="relative">
+              <FileText className="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
+              <input
+                type="text"
+                id="description"
+                value={formData.description}
+                onChange={(e) => handleInputChange('description', e.target.value)}
+                className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent ${
+                  errors.description ? 'border-red-500' : 'border-gray-300'
+                }`}
+                placeholder="e.g., Grocery shopping, Salary, Rent payment"
+                disabled={isSubmitting}
+              />
+            </div>
+            {errors.description && (
+              <p className="mt-1 text-sm text-red-600">{errors.description}</p>
+            )}
+          </div>
+
+          {/* Remarks & Notes (Optional) */}
+          <div>
+            <label htmlFor="remarks" className="block text-sm font-medium text-gray-700 mb-2">
+              Remarks & Notes <span className="text-gray-500">(optional)</span>
             </label>
             <div className="relative">
               <FileText className="absolute left-3 top-3 h-5 w-5 text-gray-400" />
               <textarea
-                id="description"
-                value={formData.description}
-                onChange={(e) => handleInputChange('description', e.target.value)}
+                id="remarks"
+                value={formData.remarks}
+                onChange={(e) => handleInputChange('remarks', e.target.value)}
                 className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent resize-none"
-                placeholder="Optional description for this transaction"
-                rows="3"
+                placeholder="Additional notes or details about this transaction"
+                rows="2"
                 disabled={isSubmitting}
               />
             </div>
