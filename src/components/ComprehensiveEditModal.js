@@ -335,28 +335,35 @@ const ComprehensiveEditModal = ({
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Category
               </label>
-              <div className="grid grid-cols-2 gap-1 max-h-44 overflow-y-auto">
+             <div className="grid grid-cols-1 gap-3 max-h-64 overflow-y-auto">
                 {databaseCategories
                   .filter(category => category.isActive !== false)
                   .map((category) => (
-                  <button
-                    key={category.id}
-                    type="button"
-                    onClick={() => handleInputChange('categoryId', category.id.toString())}
-                    disabled={isSubmitting}
-                    className={`p-1 rounded-md border-2 transition-all duration-200 text-left disabled:opacity-50 ${
-                      parseInt(formData.categoryId) === category.id
-                        ? 'border-purple-500 bg-purple-50'
-                        : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
-                    }`}
-                  >
-                    <div className="flex items-center space-x-2">
-                      <span className="text-lg" style={{ color: category.color }}>
-                        {category.icon}
-                      </span>
-                      <span className="font-medium text-gray-800 text-xs">{category.name}</span>
-                    </div>
-                  </button>
+                 <button
+  key={category.id}
+  type="button"
+  onClick={() => handleInputChange('categoryId', category.id.toString())}
+  disabled={isSubmitting}
+  className={`w-full px-4 py-4 min-h-[72px] rounded-lg border-2 transition-all duration-200 text-left disabled:opacity-50 ${
+    parseInt(formData.categoryId) === category.id
+      ? 'border-purple-500 bg-purple-50'
+      : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
+  }`}
+>
+  <div className="flex items-start gap-3">
+    <span
+      className="text-xl flex-shrink-0 mt-0.5"
+      style={{ color: category.color }}
+    >
+      {category.icon}
+    </span>
+
+    <span className="font-medium text-gray-800 text-sm leading-relaxed break-words">
+      {category.name}
+    </span>
+  </div>
+</button>
+
                 ))}
               </div>
               

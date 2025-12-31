@@ -458,7 +458,7 @@ const ResponsiveTransactionTable = ({
                 )}
                   {visibleColumns.description && (
                     <th
-                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-1/4"
+                      className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-[180px]"
                       onClick={() => handleSort('description')}
                     >
                       <div className="flex items-center space-x-1">
@@ -468,13 +468,13 @@ const ResponsiveTransactionTable = ({
                     </th>
                   )}
                   {visibleColumns.account && (
-                    <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-32">
+                    <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-28">
                       Account
                     </th>
                   )}
                   {visibleColumns.amount && (
                     <th
-                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-28"
+                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-28 w-[140px]"
                       onClick={() => handleSort('amount')}
                     >
                       <div className="flex items-center space-x-1">
@@ -502,7 +502,7 @@ const ResponsiveTransactionTable = ({
                   )}
                   {visibleColumns.remarks && (
                     <th
-                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-28"
+                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-24"
                       onClick={() => handleSort('remarks')}
                     >
                       <div className="flex items-center space-x-1">
@@ -513,7 +513,7 @@ const ResponsiveTransactionTable = ({
                   )}
                   {visibleColumns.source && (
                     <th
-                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-24"
+                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-28"
                       onClick={() => handleSort('source')}
                     >
                       <div className="flex items-center space-x-1">
@@ -560,77 +560,88 @@ const ResponsiveTransactionTable = ({
                           })()}
                         </td>
                       )}
-                      {visibleColumns.description && (
-                        <td className="px-3 py-4 text-sm text-gray-900">
-                          <div className="w-full">
-                            <p className="font-medium truncate" title={transaction.description}>
-                              {transaction.description || 'No description'}
-                            </p>
-                          </div>
-                        </td>
-                      )}
+                     {visibleColumns.description && (
+  <td className="px-1 py-4 text-sm text-gray-900">
+    <p
+      className="font-medium max-w-[170px] truncate whitespace-nowrap overflow-hidden cursor-help"
+      title={transaction.description}
+    >
+      {transaction.description || 'No description'}
+    </p>
+  </td>
+)}
+
                       {visibleColumns.account && (
-                        <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-1 py-4 whitespace-nowrap text-sm text-gray-500">
                           {getAccountNumber(transaction)}
                         </td>
                       )}
-                      {visibleColumns.amount && (
-                       <td className="px-3 py-4 text-sm w-[260px] overflow-hidden whitespace-nowrap">
+                       {visibleColumns.amount && (
+  <td className="px-2 py-4 text-sm w-[140px] whitespace-nowrap overflow-hidden">
+    {(transaction.debitAmount && transaction.debitAmount > 0) ? (
+      <span
+        className="text-red-600 font-medium block truncate cursor-help"
+        title={formatCurrency(transaction.debitAmount)}
+      >
+        -{formatCurrency(transaction.debitAmount)}
+      </span>
+    ) : (transaction.creditAmount && transaction.creditAmount > 0) ? (
+      <span
+        className="text-green-600 font-medium block truncate cursor-help"
+        title={formatCurrency(transaction.creditAmount)}
+      >
+        +{formatCurrency(transaction.creditAmount)}
+      </span>
+    ) : (
+      <span className="text-gray-400 block truncate">₹0.00</span>
+    )}
+  </td>
+)}
 
-                          {(transaction.debitAmount && transaction.debitAmount > 0) ? (
-                            <span className="text-red-600 font-medium">
-                              -{formatCurrency(transaction.debitAmount)}
-                            </span>
-                          ) : (transaction.creditAmount && transaction.creditAmount > 0) ? (
-                            <span className="text-green-600 font-medium">
-                              +{formatCurrency(transaction.creditAmount)}
-                            </span>
-                          ) : (
-                            <span className="text-gray-400">₹0.00</span>
-                          )}
-                        </td>
-                      )}
-                      {visibleColumns.category && (
-                        <td className="px-3 py-4 whitespace-nowrap text-sm">
-                          <div className="flex items-center space-x-2">
-                            <span 
-                              style={{ color: category.color }} 
-                              className={category.isActive === false ? 'grayscale opacity-60' : ''}
-                            >
-                              {category.icon}
-                              </span>
+                    {visibleColumns.category && (
+  <td className="px-2 py-4 text-sm overflow-hidden">
+    <div className="flex items-center gap-2 max-w-[160px] overflow-hidden">
+      
+      {/* Icon */}
+      <span
+        style={{ color: category.color }}
+        className={category.isActive === false ? 'grayscale opacity-60' : ''}
+      >
+        {category.icon}
+      </span>
 
-<span
-  className={`inline-block max-w-[160px] truncate whitespace-nowrap ${
-    category.isActive === false ? 'text-gray-500 line-through' : 'text-gray-700'
-  }`}
-  title={category.name}
->
+      {/* Name */}
+      <span
+        className={`truncate whitespace-nowrap cursor-help ${
+          category.isActive === false
+            ? 'text-gray-500 line-through'
+            : 'text-gray-700'
+        }`}
+        title={category.name}
+      >
+        {category.name}
+      </span>
 
-  {category.name}
-</span>
+      {/* INACTIVE badge */}
+      {category.isActive === false && (
+        <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 whitespace-nowrap">
+          INACTIVE
+        </span>
+      )}
 
+      {/* AUTO badge */}
+      {transaction.autoCategorized && (
+        <span
+          className="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 whitespace-nowrap"
+          title={`Auto-categorized using keyword: ${transaction.categorizationKeyword}`}
+        >
+          AUTO
+        </span>
+      )}
+    </div>
+  </td>
+)}
 
-
-                            {category.isActive === false && (
-                              <span 
-                                className="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-600"
-                                title="This category has been deactivated"
-                              >
-                                INACTIVE
-                              </span>
-                            )}
-                            {transaction.autoCategorized && (
-                              <span 
-                                className="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
-                                title={`Auto-categorized using keyword: ${transaction.categorizationKeyword}`}
-                              >
-                                AUTO
-                              </span>
-                            )}
-                          </div>
-                        </td>
-                      )}
                       {visibleColumns.toggle && (
                       <td className="px-3 py-4 text-sm w-[180px] whitespace-nowrap">
 
@@ -698,20 +709,23 @@ const ResponsiveTransactionTable = ({
                           })()}
                         </td>
                       )}
-                      {visibleColumns.remarks && (
-                        <td className="px-3 py-4 text-sm w-[180px] overflow-hidden">
+                     {visibleColumns.remarks && (
+  <td className="px-2 py-4 text-sm w-[210px] overflow-hidden">
+    {transaction.remarks ? (
+      <p
+        className="text-blue-600 italic whitespace-nowrap overflow-hidden text-ellipsis cursor-help"
+        title={transaction.remarks}
+      >
+        📝 {transaction.remarks}
+      </p>
+    ) : (
+      <span className="text-xs text-gray-400 whitespace-nowrap">
+        No remarks
+      </span>
+    )}
+  </td>
+)}
 
-                          <div className="w-full">
-                            {transaction.remarks ? (
-                              <p className="text-blue-600 italic truncate" title={transaction.remarks}>
-                                📝 {transaction.remarks}
-                              </p>
-                            ) : (
-                              <span className="text-xs text-gray-400 whitespace-nowrap">No remarks</span>
-                            )}
-                          </div>
-                        </td>
-                      )}
                       {visibleColumns.source && (
                         <td className="px-3 py-4 whitespace-nowrap text-sm">
                           <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
