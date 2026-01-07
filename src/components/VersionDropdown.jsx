@@ -54,7 +54,7 @@ const VersionDropdown = () => {
              text-xs font-semibold text-gray-700"
 >
   <span className="bg-purple-600 text-white px-2 py-0.5 rounded">
-    v1.2.1
+    v1.2.2
   </span>
   <Clock className="h-4 w-4" />
 </button>

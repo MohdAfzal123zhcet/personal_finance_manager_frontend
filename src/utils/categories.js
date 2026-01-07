@@ -137,7 +137,8 @@ export const categorizeTransaction = (transactionOrDescription) => {
   }
   
   // Priority 3: Fall back to description-based categorization
-  return categorizeTransactionByDescription(transaction.description);
+   return CATEGORIES.UNCATEGORIZED;
+
 };
 
 // Helper function for description-based categorization (original logic)
