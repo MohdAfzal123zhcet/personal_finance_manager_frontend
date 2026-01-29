@@ -154,21 +154,186 @@ const CategoryForm = ({ category, isNew = false, onSave, onCancel }) => {
         { emoji: '🎓', name: 'Graduation Cap', description: 'Education fees, tuition, academic expenses' }
       ]
     },
-    'Personal Care': {
+    'Personal Care & Grooming': {
       icon: '💅',
       icons: [
         { emoji: '💇‍♀️', name: 'Haircut', description: 'Hair salon, styling, grooming services' },
         { emoji: '🧴', name: 'Lotion Bottle', description: 'Skincare products, personal hygiene items' },
         { emoji: '🪒', name: 'Razor', description: 'Shaving supplies, grooming tools, personal care' },
         { emoji: '💅', name: 'Nail Polish', description: 'Nail care, manicures, beauty treatments' },
-        { emoji: '👔', name: 'Necktie', description: 'Formal wear, business attire, professional clothes' },
-        { emoji: '👗', name: 'Dress', description: 'Fashion, formal clothing, special occasion wear' },
-        { emoji: '🧳', name: 'Suitcase', description: 'Travel gear, luggage, vacation expenses' },
         { emoji: '👓', name: 'Glasses', description: 'Eyewear, vision correction, optical expenses' },
-        { emoji: '⌚', name: 'Watch', description: 'Timepieces, accessories, jewelry' },
-        { emoji: '💍', name: 'Ring', description: 'Jewelry, precious items, special purchases' },
         { emoji: '🧖‍♀️', name: 'Spa Treatment', description: 'Wellness, relaxation, spa services' },
-        { emoji: '💄', name: 'Lipstick', description: 'Makeup, cosmetics, beauty products' }
+        { emoji: '💄', name: 'Lipstick', description: 'Makeup, cosmetics, beauty products' },
+        { emoji: '✂️', name: 'Scissors', description: 'Barber, haircut, trimming services' }
+      ]
+    },
+    'Travel & Vacation': {
+      icon: '✈️',
+      icons: [
+        { emoji: '✈️', name: 'Airplane', description: 'Flight tickets, air travel, airlines' },
+        { emoji: '🚂', name: 'Train', description: 'Railway tickets, train travel, IRCTC' },
+        { emoji: '🏨', name: 'Hotel', description: 'Accommodation, hotels, resorts, stays' },
+        { emoji: '🧳', name: 'Luggage', description: 'Travel bags, suitcases, packing' },
+        { emoji: '🗺️', name: 'Map', description: 'Travel planning, destinations, tours' },
+        { emoji: '🏖️', name: 'Beach', description: 'Beach vacation, holiday, leisure travel' },
+        { emoji: '⛷️', name: 'Skiing', description: 'Adventure travel, winter sports, mountains' },
+        { emoji: '🎢', name: 'Roller Coaster', description: 'Theme parks, attractions, fun activities' }
+      ]
+    },
+    'Grocery & Essentials': {
+      icon: '🛒',
+      icons: [
+        { emoji: '🛒', name: 'Shopping Cart', description: 'Grocery shopping, supermarket trips' },
+        { emoji: '🥬', name: 'Vegetables', description: 'Fresh produce, greens, healthy food' },
+        { emoji: '🍎', name: 'Apple', description: 'Fruits, fresh produce, healthy snacks' },
+        { emoji: '🥛', name: 'Milk', description: 'Dairy products, milk, essentials' },
+        { emoji: '🍞', name: 'Bread', description: 'Bakery items, bread, daily essentials' },
+        { emoji: '🥚', name: 'Egg', description: 'Eggs, protein, breakfast items' },
+        { emoji: '🧂', name: 'Salt', description: 'Spices, condiments, kitchen essentials' },
+        { emoji: '🏪', name: 'Convenience Store', description: 'Quick commerce, local shops, Blinkit, Zepto' }
+      ]
+    },
+    'Investment & Savings': {
+      icon: '📈',
+      icons: [
+        { emoji: '📈', name: 'Chart Up', description: 'Stocks, trading, market investments' },
+        { emoji: '💹', name: 'Chart', description: 'Mutual funds, SIP, growth investments' },
+        { emoji: '🏦', name: 'Bank', description: 'Fixed deposits, savings, bank investments' },
+        { emoji: '💎', name: 'Diamond', description: 'Precious investments, gold, valuables' },
+        { emoji: '🪙', name: 'Coin', description: 'Crypto, digital currency, coins' },
+        { emoji: '📊', name: 'Bar Chart', description: 'Portfolio, analysis, investment tracking' },
+        { emoji: '🎯', name: 'Target', description: 'Financial goals, savings targets' },
+        { emoji: '💰', name: 'Money Bag', description: 'Wealth accumulation, savings, funds' }
+      ]
+    },
+    'Income & Salary': {
+      icon: '💵',
+      icons: [
+        { emoji: '💵', name: 'Dollar', description: 'Salary, income, earnings' },
+        { emoji: '💸', name: 'Money Wings', description: 'Bonus, incentives, extra income' },
+        { emoji: '🤑', name: 'Money Face', description: 'Profitable income, big earnings' },
+        { emoji: '💰', name: 'Money Bag', description: 'Salary credit, payroll, wages' },
+        { emoji: '📥', name: 'Inbox', description: 'Income received, credits, deposits' },
+        { emoji: '✅', name: 'Check', description: 'Payment received, confirmed income' }
+      ]
+    },
+    'Insurance & Protection': {
+      icon: '🛡️',
+      icons: [
+        { emoji: '🛡️', name: 'Shield', description: 'Insurance, protection, coverage' },
+        { emoji: '❤️', name: 'Heart', description: 'Health insurance, medical coverage' },
+        { emoji: '🚗', name: 'Car', description: 'Motor insurance, vehicle coverage' },
+        { emoji: '🏠', name: 'House', description: 'Home insurance, property protection' },
+        { emoji: '✈️', name: 'Airplane', description: 'Travel insurance, trip protection' },
+        { emoji: '👨‍👩‍👧', name: 'Family', description: 'Life insurance, family protection' },
+        { emoji: '📋', name: 'Clipboard', description: 'Policy documents, claims, premiums' }
+      ]
+    },
+    'EMI & Loans': {
+      icon: '🏦',
+      icons: [
+        { emoji: '🏠', name: 'House', description: 'Home loan, mortgage, housing EMI' },
+        { emoji: '🚗', name: 'Car', description: 'Car loan, vehicle financing, auto EMI' },
+        { emoji: '📱', name: 'Phone', description: 'Phone EMI, gadget financing' },
+        { emoji: '🎓', name: 'Graduation', description: 'Education loan, study financing' },
+        { emoji: '💳', name: 'Credit Card', description: 'Credit card EMI, card payments' },
+        { emoji: '📅', name: 'Calendar', description: 'Monthly EMI, scheduled payments' },
+        { emoji: '🏦', name: 'Bank', description: 'Bank loans, personal loans, financing' }
+      ]
+    },
+    'Subscriptions & Memberships': {
+      icon: '🔄',
+      icons: [
+        { emoji: '🔄', name: 'Repeat', description: 'Recurring subscriptions, auto-renewals' },
+        { emoji: '📺', name: 'TV', description: 'OTT subscriptions, streaming services' },
+        { emoji: '🎵', name: 'Music', description: 'Music subscriptions, Spotify, Gaana' },
+        { emoji: '📰', name: 'Newspaper', description: 'News subscriptions, magazines' },
+        { emoji: '💪', name: 'Muscle', description: 'Gym membership, fitness subscriptions' },
+        { emoji: '☁️', name: 'Cloud', description: 'Cloud storage, software subscriptions' },
+        { emoji: '🎮', name: 'Gaming', description: 'Gaming subscriptions, PlayStation, Xbox' }
+      ]
+    },
+    'Gifts & Donations': {
+      icon: '🎁',
+      icons: [
+        { emoji: '🎁', name: 'Gift', description: 'Presents, gifts, special occasions' },
+        { emoji: '💝', name: 'Heart Gift', description: 'Love gifts, romantic presents' },
+        { emoji: '🎂', name: 'Birthday Cake', description: 'Birthday gifts, celebrations' },
+        { emoji: '💒', name: 'Wedding', description: 'Wedding gifts, marriage presents' },
+        { emoji: '🙏', name: 'Pray', description: 'Donations, charity, religious giving' },
+        { emoji: '❤️', name: 'Heart', description: 'Charitable donations, NGO contributions' },
+        { emoji: '🛕', name: 'Temple', description: 'Religious donations, temple offerings' }
+      ]
+    },
+    'Kids & Family': {
+      icon: '👶',
+      icons: [
+        { emoji: '👶', name: 'Baby', description: 'Baby products, infant care, diapers' },
+        { emoji: '🧒', name: 'Child', description: 'Kids expenses, children items' },
+        { emoji: '🧸', name: 'Teddy Bear', description: 'Toys, games, kids entertainment' },
+        { emoji: '🍼', name: 'Baby Bottle', description: 'Baby food, formula, feeding' },
+        { emoji: '🎒', name: 'Backpack', description: 'School bags, kids accessories' },
+        { emoji: '👨‍👩‍👧', name: 'Family', description: 'Family expenses, household, parenting' },
+        { emoji: '🏫', name: 'School', description: 'School fees, education, tuition' }
+      ]
+    },
+    'Pets & Animals': {
+      icon: '🐾',
+      icons: [
+        { emoji: '🐾', name: 'Paw Prints', description: 'Pet expenses, animal care' },
+        { emoji: '🐕', name: 'Dog', description: 'Dog food, dog care, pet supplies' },
+        { emoji: '🐈', name: 'Cat', description: 'Cat food, cat care, pet supplies' },
+        { emoji: '🦴', name: 'Bone', description: 'Pet food, treats, snacks' },
+        { emoji: '🏥', name: 'Hospital', description: 'Vet visits, pet medical care' },
+        { emoji: '🧴', name: 'Bottle', description: 'Pet grooming, pet hygiene' }
+      ]
+    },
+    'Transfer & Payments': {
+      icon: '↔️',
+      icons: [
+        { emoji: '↔️', name: 'Exchange', description: 'Money transfers, fund transfers' },
+        { emoji: '📤', name: 'Outbox', description: 'Sent money, outgoing transfers' },
+        { emoji: '📥', name: 'Inbox', description: 'Received money, incoming transfers' },
+        { emoji: '🔄', name: 'Sync', description: 'NEFT, RTGS, IMPS transfers' },
+        { emoji: '💸', name: 'Money Wings', description: 'UPI transfers, instant payments' }
+      ]
+    },
+    'Charges & Fees': {
+      icon: '📋',
+      icons: [
+        { emoji: '📋', name: 'Clipboard', description: 'Service charges, processing fees' },
+        { emoji: '🧾', name: 'Receipt', description: 'Bank charges, transaction fees' },
+        { emoji: '💳', name: 'Card', description: 'Card fees, annual charges' },
+        { emoji: '📄', name: 'Document', description: 'Documentation fees, stamp duty' },
+        { emoji: '⚠️', name: 'Warning', description: 'Penalty, late fees, fines' }
+      ]
+    },
+    'Electricity Bill': {
+      icon: '⚡',
+      icons: [
+        { emoji: '⚡', name: 'Lightning', description: 'Electricity, power, electric bills' },
+        { emoji: '💡', name: 'Light Bulb', description: 'Electric bill, power consumption' },
+        { emoji: '🔌', name: 'Plug', description: 'Power connection, electricity usage' },
+        { emoji: '📊', name: 'Chart', description: 'Power meter, consumption tracking' }
+      ]
+    },
+    'Recharge': {
+      icon: '📱',
+      icons: [
+        { emoji: '📱', name: 'Phone', description: 'Mobile recharge, prepaid, postpaid' },
+        { emoji: '📶', name: 'Signal', description: 'Network recharge, data pack' },
+        { emoji: '🔋', name: 'Battery', description: 'Top up, talktime, recharge' },
+        { emoji: '📡', name: 'Antenna', description: 'DTH recharge, Tata Sky, Dish TV' }
+      ]
+    },
+    'Rent': {
+      icon: '🏠',
+      icons: [
+        { emoji: '🏠', name: 'House', description: 'House rent, home rental' },
+        { emoji: '🏢', name: 'Building', description: 'Apartment rent, flat rent' },
+        { emoji: '🔑', name: 'Key', description: 'Rental property, tenant payment' },
+        { emoji: '🏘️', name: 'Houses', description: 'PG rent, hostel, accommodation' },
+        { emoji: '📝', name: 'Contract', description: 'Lease agreement, rental contract' }
       ]
     },
     'General & Other': {

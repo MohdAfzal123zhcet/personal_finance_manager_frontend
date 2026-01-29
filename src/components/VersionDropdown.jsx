@@ -16,13 +16,25 @@ const VersionDropdown = () => {
         setLoading(true);
         const res = await versionAPI.getLatestVersions();
 
-        const formatted = (res.data || []).map(v => ({
-          ...v,
-          changes:
-            typeof v.changes === "string"
-              ? JSON.parse(v.changes)
-              : v.changes || []
-        }));
+        const formatted = (res.data || []).map(v => {
+          let parsedChanges = [];
+          if (typeof v.changes === "string") {
+            // Try to parse as JSON array if starts with [
+            if (v.changes.trim().startsWith("[")) {
+              try {
+                parsedChanges = JSON.parse(v.changes);
+              } catch (e) {
+                parsedChanges = v.changes.split("\n").filter(line => line.trim());
+              }
+            } else {
+              // Plain text - split by newlines
+              parsedChanges = v.changes.split("\n").filter(line => line.trim());
+            }
+          } else if (Array.isArray(v.changes)) {
+            parsedChanges = v.changes;
+          }
+          return { ...v, changes: parsedChanges };
+        });
 
         setVersions(formatted);
       } catch (err) {
@@ -54,7 +66,7 @@ const VersionDropdown = () => {
              text-xs font-semibold text-gray-700"
 >
   <span className="bg-purple-600 text-white px-2 py-0.5 rounded">
-    v1.2.2
+    v1.3.0
   </span>
   <Clock className="h-4 w-4" />
 </button>

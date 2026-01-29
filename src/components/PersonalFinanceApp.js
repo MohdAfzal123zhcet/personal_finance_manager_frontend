@@ -1894,108 +1894,113 @@ const PersonalFinanceApp = () => {
 
       {/* Profile Modal */}
       {showProfileModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 p-6 transform transition-all duration-300">
-            <div className="flex items-center justify-between mb-6">
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] flex flex-col transform transition-all duration-300">
+            {/* Fixed Header */}
+            <div className="flex items-center justify-between p-6 pb-4 border-b border-gray-100 flex-shrink-0">
               <h2 className="text-2xl font-bold text-gray-800">Profile</h2>
               <button
                 onClick={() => setShowProfileModal(false)}
-                className="text-gray-500 hover:text-gray-700 transition-colors"
+                className="text-gray-500 hover:text-gray-700 transition-colors p-1 hover:bg-gray-100 rounded-full"
               >
                 <X className="h-6 w-6" />
               </button>
             </div>
-            
-            <div className="text-center mb-6">
-              <div className="w-24 h-24 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-4">
-                <User className="h-12 w-12 text-white" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-800">{user?.firstName} {user?.lastName}</h3>
-              <p className="text-gray-500">{user?.email}</p>
-            </div>
-            
-            <div className="space-y-4">
-              {/* Error/Success Messages */}
-              {profileError && (
-                <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                  <p className="text-red-600 text-sm">{profileError}</p>
-                </div>
-              )}
-              {profileSuccess && (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-                  <p className="text-green-600 text-sm">{profileSuccess}</p>
-                </div>
-              )}
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
-                <input
-                  type="text"
-                  value={profileForm.fullName}
-                  onChange={(e) => handleProfileFormChange('fullName', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                />
+            {/* Scrollable Content */}
+            <div className="flex-1 overflow-y-auto p-6 pt-4">
+              <div className="text-center mb-6">
+                <div className="w-24 h-24 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <User className="h-12 w-12 text-white" />
+                </div>
+                <h3 className="text-xl font-semibold text-gray-800">{user?.firstName} {user?.lastName}</h3>
+                <p className="text-gray-500">{user?.email}</p>
               </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                <input
-                  type="email"
-                  value={profileForm.email}
-                  onChange={(e) => handleProfileFormChange('email', e.target.value)}
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
-                <input
-                  type="tel"
-                  value={profileForm.phone}
-                  onChange={(e) => handleProfileFormChange('phone', e.target.value)}
-                  placeholder="+91 98765 43210"
-                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                />
-              </div>
-              
-              {/* Password Change Section */}
-              <div className="border-t pt-4 mt-6">
-                <h4 className="text-lg font-medium text-gray-800 mb-3">Change Password</h4>
-                <p className="text-sm text-gray-500 mb-3">Leave blank to keep current password</p>
-                <div className="space-y-3">
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
-                    <input
-                      type="password"
-                      value={passwordForm.currentPassword}
-                      onChange={(e) => handlePasswordFormChange('currentPassword', e.target.value)}
-                      placeholder="Enter current password"
-                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                    />
+
+              <div className="space-y-4">
+                {/* Error/Success Messages */}
+                {profileError && (
+                  <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                    <p className="text-red-600 text-sm">{profileError}</p>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">New Password</label>
-                    <input
-                      type="password"
-                      value={passwordForm.newPassword}
-                      onChange={(e) => handlePasswordFormChange('newPassword', e.target.value)}
-                      placeholder="Enter new password (min 6 characters)"
-                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                    />
+                )}
+                {profileSuccess && (
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                    <p className="text-green-600 text-sm">{profileSuccess}</p>
                   </div>
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
-                    <input
-                      type="password"
-                      value={passwordForm.confirmPassword}
-                      onChange={(e) => handlePasswordFormChange('confirmPassword', e.target.value)}
-                      placeholder="Confirm new password"
-                      className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                    />
+                )}
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                  <input
+                    type="text"
+                    value={profileForm.fullName}
+                    onChange={(e) => handleProfileFormChange('fullName', e.target.value)}
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                  <input
+                    type="email"
+                    value={profileForm.email}
+                    onChange={(e) => handleProfileFormChange('email', e.target.value)}
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                  <input
+                    type="tel"
+                    value={profileForm.phone}
+                    onChange={(e) => handleProfileFormChange('phone', e.target.value)}
+                    placeholder="+91 98765 43210"
+                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  />
+                </div>
+
+                {/* Password Change Section */}
+                <div className="border-t pt-4 mt-6">
+                  <h4 className="text-lg font-medium text-gray-800 mb-3">Change Password</h4>
+                  <p className="text-sm text-gray-500 mb-3">Leave blank to keep current password</p>
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Current Password</label>
+                      <input
+                        type="password"
+                        value={passwordForm.currentPassword}
+                        onChange={(e) => handlePasswordFormChange('currentPassword', e.target.value)}
+                        placeholder="Enter current password"
+                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+                      <input
+                        type="password"
+                        value={passwordForm.newPassword}
+                        onChange={(e) => handlePasswordFormChange('newPassword', e.target.value)}
+                        placeholder="Enter new password (min 6 characters)"
+                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">Confirm New Password</label>
+                      <input
+                        type="password"
+                        value={passwordForm.confirmPassword}
+                        onChange={(e) => handlePasswordFormChange('confirmPassword', e.target.value)}
+                        placeholder="Confirm new password"
+                        className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
-            
-            <div className="flex space-x-3 mt-6">
+
+            {/* Fixed Footer */}
+            <div className="flex space-x-3 p-6 pt-4 border-t border-gray-100 flex-shrink-0">
               <button
                 onClick={() => setShowProfileModal(false)}
                 disabled={profileLoading}
