@@ -428,9 +428,7 @@ const ResponsiveTransactionTable = ({
           <table className="w-full table-fixed divide-y divide-gray-200">
             <thead className="bg-gradient-to-r from-purple-50 to-pink-50">
               <tr>
-              <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase w-10">
-
-
+                <th className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase w-[40px]">
                   <button
                     onClick={handleSelectAll}
                     className="flex items-center justify-center w-5 h-5 border-2 border-gray-300 rounded transition-colors hover:border-purple-500"
@@ -447,7 +445,7 @@ const ResponsiveTransactionTable = ({
                 </th>
                 {visibleColumns.date && (
                   <th
-                    className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-24"
+                    className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-[100px]"
                     onClick={() => handleSort('transactionDateTime')}
                   >
                     <div className="flex items-center space-x-1">
@@ -456,74 +454,73 @@ const ResponsiveTransactionTable = ({
                     </div>
                   </th>
                 )}
-                  {visibleColumns.description && (
-                    <th
-                      className="px-2 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-[180px]"
-                      onClick={() => handleSort('description')}
-                    >
-                      <div className="flex items-center space-x-1">
-                        <span>Description</span>
-                        <span className="text-gray-400">{getSortIcon('description')}</span>
-                      </div>
-                    </th>
-                  )}
-                  {visibleColumns.account && (
-                    <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-28">
-                      Account
-                    </th>
-                  )}
-                  {visibleColumns.amount && (
-                    <th
-                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-28 w-[140px]"
-                      onClick={() => handleSort('amount')}
-                    >
-                      <div className="flex items-center space-x-1">
-                        <span>Amount</span>
-                        <span className="text-gray-400">{getSortIcon('amount')}</span>
-                      </div>
-                    </th>
-                  )}
-                  {visibleColumns.category && (
-                    <th
-                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-32"
-                      onClick={() => handleSort('category')}
-                    >
-                      <div className="flex items-center space-x-1">
-                        <span>Category</span>
-                        <span className="text-gray-400">{getSortIcon('category')}</span>
-                      </div>
-                    </th>
-                  )}
-                  {visibleColumns.toggle && (
-                   <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-40">
-  Transaction Type
-</th>
-
-                  )}
-                  {visibleColumns.remarks && (
-                    <th
-                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-24"
-                      onClick={() => handleSort('remarks')}
-                    >
-                      <div className="flex items-center space-x-1">
-                        <span>Remarks</span>
-                        <span className="text-gray-400">{getSortIcon('remarks')}</span>
-                      </div>
-                    </th>
-                  )}
-                  {visibleColumns.source && (
-                    <th
-                      className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-28"
-                      onClick={() => handleSort('source')}
-                    >
-                      <div className="flex items-center space-x-1">
-                        <span>Source</span>
-                        <span className="text-gray-400">{getSortIcon('source')}</span>
-                      </div>
-                    </th>
-                  )}
-                </tr>
-              </thead>
+                {visibleColumns.description && (
+                  <th
+                    className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100"
+                    onClick={() => handleSort('description')}
+                  >
+                    <div className="flex items-center space-x-1">
+                      <span>Description</span>
+                      <span className="text-gray-400">{getSortIcon('description')}</span>
+                    </div>
+                  </th>
+                )}
+                {visibleColumns.account && (
+                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[120px]">
+                    Account
+                  </th>
+                )}
+                {visibleColumns.amount && (
+                  <th
+                    className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-[130px]"
+                    onClick={() => handleSort('amount')}
+                  >
+                    <div className="flex items-center space-x-1">
+                      <span>Amount</span>
+                      <span className="text-gray-400">{getSortIcon('amount')}</span>
+                    </div>
+                  </th>
+                )}
+                {visibleColumns.category && (
+                  <th
+                    className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-[140px]"
+                    onClick={() => handleSort('category')}
+                  >
+                    <div className="flex items-center space-x-1">
+                      <span>Category</span>
+                      <span className="text-gray-400">{getSortIcon('category')}</span>
+                    </div>
+                  </th>
+                )}
+                {visibleColumns.toggle && (
+                  <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-[160px]">
+                    Transaction Type
+                  </th>
+                )}
+                {visibleColumns.remarks && (
+                  <th
+                    className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-[150px]"
+                    onClick={() => handleSort('remarks')}
+                  >
+                    <div className="flex items-center space-x-1">
+                      <span>Remarks</span>
+                      <span className="text-gray-400">{getSortIcon('remarks')}</span>
+                    </div>
+                  </th>
+                )}
+                {visibleColumns.source && (
+                  <th
+                    className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer hover:bg-gray-100 w-[100px]"
+                    onClick={() => handleSort('source')}
+                  >
+                    <div className="flex items-center space-x-1">
+                      <span>Source</span>
+                      <span className="text-gray-400">{getSortIcon('source')}</span>
+                    </div>
+                  </th>
+                )}
+              </tr>
+            </thead>
               <tbody className="bg-white divide-y divide-gray-200">
                 {paginatedTransactions.map((transaction, index) => {
                   const category = getTransactionCategoryInfo(transaction);
@@ -536,8 +533,7 @@ const ResponsiveTransactionTable = ({
                         isTransactionSelected(transaction.id) ? 'bg-purple-50 border-l-4 border-purple-500' : 'hover:bg-gray-50 cursor-pointer'
                       }`}
                     >
-                      <td className="px-2 py-4 whitespace-nowrap">
-
+                      <td className="px-2 py-3 whitespace-nowrap">
                         <input
                           type="checkbox"
                           checked={isTransactionSelected(transaction.id)}
@@ -547,9 +543,8 @@ const ResponsiveTransactionTable = ({
                         />
                       </td>
                       {visibleColumns.date && (
-                        <td className="px-3 py-4 whitespace-nowrap text-sm text-gray-900">
+                        <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-900">
                           {(() => {
-                            // Safety check to prevent React from rendering invalid objects
                             try {
                               const result = formatDate(transaction.transactionDateTime);
                               return result || 'Date Error';
@@ -560,112 +555,91 @@ const ResponsiveTransactionTable = ({
                           })()}
                         </td>
                       )}
-                     {visibleColumns.description && (
-  <td className="px-1 py-4 text-sm text-gray-900">
-    <p
-      className="font-medium max-w-[170px] truncate whitespace-nowrap overflow-hidden cursor-help"
-      title={transaction.description}
-    >
-      {transaction.description || 'No description'}
-    </p>
-  </td>
-)}
-
+                      {visibleColumns.description && (
+                        <td className="px-3 py-3 text-sm text-gray-900 overflow-hidden">
+                          <p
+                            className="font-medium truncate whitespace-nowrap overflow-hidden cursor-help"
+                            title={transaction.description}
+                          >
+                            {transaction.description || 'No description'}
+                          </p>
+                        </td>
+                      )}
                       {visibleColumns.account && (
-                        <td className="px-1 py-4 whitespace-nowrap text-sm text-gray-500">
+                        <td className="px-3 py-3 whitespace-nowrap text-sm text-gray-500 truncate overflow-hidden">
                           {getAccountNumber(transaction)}
                         </td>
                       )}
-                       {visibleColumns.amount && (
-  <td className="px-2 py-4 text-sm w-[140px] whitespace-nowrap overflow-hidden">
-    {(transaction.debitAmount && transaction.debitAmount > 0) ? (
-      <span
-        className="text-red-600 font-medium block truncate cursor-help"
-        title={formatCurrency(transaction.debitAmount)}
-      >
-        -{formatCurrency(transaction.debitAmount)}
-      </span>
-    ) : (transaction.creditAmount && transaction.creditAmount > 0) ? (
-      <span
-        className="text-green-600 font-medium block truncate cursor-help"
-        title={formatCurrency(transaction.creditAmount)}
-      >
-        +{formatCurrency(transaction.creditAmount)}
-      </span>
-    ) : (
-      <span className="text-gray-400 block truncate">₹0.00</span>
-    )}
-  </td>
-)}
-
-                    {visibleColumns.category && (
-  <td className="px-2 py-4 text-sm overflow-hidden">
-    <div className="flex items-center gap-2 max-w-[160px] overflow-hidden">
-      
-      {/* Icon */}
-      <span
-        style={{ color: category.color }}
-        className={category.isActive === false ? 'grayscale opacity-60' : ''}
-      >
-        {category.icon}
-      </span>
-
-      {/* Name */}
-      <span
-        className={`truncate whitespace-nowrap cursor-help ${
-          category.isActive === false
-            ? 'text-gray-500 line-through'
-            : 'text-gray-700'
-        }`}
-        title={category.name}
-      >
-        {category.name}
-      </span>
-
-      {/* INACTIVE badge */}
-      {category.isActive === false && (
-        <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 whitespace-nowrap">
-          INACTIVE
-        </span>
-      )}
-
-      {/* AUTO badge */}
-      {transaction.autoCategorized && (
-        <span
-          className="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 whitespace-nowrap"
-          title={`Auto-categorized using keyword: ${transaction.categorizationKeyword}`}
-        >
-          AUTO
-        </span>
-      )}
-    </div>
-  </td>
-)}
-
+                      {visibleColumns.amount && (
+                        <td className="px-3 py-3 text-sm whitespace-nowrap overflow-hidden">
+                          {(transaction.debitAmount && transaction.debitAmount > 0) ? (
+                            <span
+                              className="text-red-600 font-medium block truncate cursor-help"
+                              title={formatCurrency(transaction.debitAmount)}
+                            >
+                              -{formatCurrency(transaction.debitAmount)}
+                            </span>
+                          ) : (transaction.creditAmount && transaction.creditAmount > 0) ? (
+                            <span
+                              className="text-green-600 font-medium block truncate cursor-help"
+                              title={formatCurrency(transaction.creditAmount)}
+                            >
+                              +{formatCurrency(transaction.creditAmount)}
+                            </span>
+                          ) : (
+                            <span className="text-gray-400 block truncate">0.00</span>
+                          )}
+                        </td>
+                      )}
+                      {visibleColumns.category && (
+                        <td className="px-3 py-3 text-sm overflow-hidden">
+                          <div className="flex items-center gap-2 overflow-hidden">
+                            <span
+                              style={{ color: category.color }}
+                              className={`flex-shrink-0 ${category.isActive === false ? 'grayscale opacity-60' : ''}`}
+                            >
+                              {category.icon}
+                            </span>
+                            <span
+                              className={`truncate whitespace-nowrap cursor-help ${
+                                category.isActive === false
+                                  ? 'text-gray-500 line-through'
+                                  : 'text-gray-700'
+                              }`}
+                              title={category.name}
+                            >
+                              {category.name}
+                            </span>
+                            {category.isActive === false && (
+                              <span className="flex-shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 whitespace-nowrap">
+                                INACTIVE
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                      )}
                       {visibleColumns.toggle && (
-                      <td className="px-3 py-4 text-sm w-[180px] whitespace-nowrap">
-
-
+                        <td className="px-3 py-3 text-sm whitespace-nowrap">
                           {(() => {
                             const isCredit = transaction.creditAmount && transaction.creditAmount > 0;
                             const toggleHandler = isCredit ? handleIncomeToggle : handleExpenseToggle;
                             const isToggled = isCredit ? transaction.isIncome : transaction.isExpense;
-                            const toggleLabel = isCredit ? 
-                              (isToggled ? 'Income' : 'Not Income') : 
+                            const toggleLabel = isCredit ?
+                              (isToggled ? 'Income' : 'Not Income') :
                               (isToggled ? 'Expense' : 'Not Expense');
-                            
+
                             return (
-                              <label 
+                              <label
                                 className={`flex items-center ${savingToggleIds.has(transaction.id) ? 'cursor-wait' : 'cursor-pointer'}`}
                                 onClick={(e) => e.stopPropagation()}
                               >
-                                <div 
+                                <div
                                   className="relative"
                                   onClick={(e) => e.stopPropagation()}
                                 >
-                                  <input 
-                                    type="checkbox" 
-                                    checked={isToggled} 
+                                  <input
+                                    type="checkbox"
+                                    checked={isToggled}
                                     onChange={(e) => {
                                       e.stopPropagation();
                                       toggleHandler(transaction.id, e.target.checked);
@@ -673,20 +647,20 @@ const ResponsiveTransactionTable = ({
                                     disabled={savingToggleIds.has(transaction.id)}
                                     className="sr-only"
                                   />
-                                  <div 
+                                  <div
                                     className={`w-10 h-6 rounded-full shadow-inner transition-colors duration-300 ${
-                                      savingToggleIds.has(transaction.id) 
-                                        ? 'bg-yellow-300 animate-pulse' 
-                                        : isToggled 
+                                      savingToggleIds.has(transaction.id)
+                                        ? 'bg-yellow-300 animate-pulse'
+                                        : isToggled
                                           ? (isCredit ? 'bg-green-400' : 'bg-red-400')
                                           : 'bg-gray-600'
                                     }`}
                                     onClick={(e) => e.stopPropagation()}
                                   ></div>
-                                  <div 
+                                  <div
                                     className={`absolute inset-y-0 left-0 w-4 h-4 m-1 rounded-full shadow transition-transform duration-300 ${
-                                      isToggled 
-                                        ? 'transform translate-x-4 bg-white' 
+                                      isToggled
+                                        ? 'transform translate-x-4 bg-white'
                                         : 'bg-gray-300'
                                     }`}
                                     onClick={(e) => e.stopPropagation()}
@@ -697,43 +671,41 @@ const ResponsiveTransactionTable = ({
                                     </div>
                                   )}
                                 </div>
-                               <span
-  className="ml-2 text-xs text-gray-500 whitespace-nowrap"
-  title={toggleLabel}
->
-  {savingToggleIds.has(transaction.id) ? 'Saving...' : toggleLabel}
-</span>
-
+                                <span
+                                  className="ml-2 text-xs text-gray-500 whitespace-nowrap"
+                                  title={toggleLabel}
+                                >
+                                  {savingToggleIds.has(transaction.id) ? 'Saving...' : toggleLabel}
+                                </span>
                               </label>
                             );
                           })()}
                         </td>
                       )}
-                     {visibleColumns.remarks && (
-  <td className="px-2 py-4 text-sm w-[210px] overflow-hidden">
-    {transaction.remarks ? (
-      <p
-        className="text-blue-600 italic whitespace-nowrap overflow-hidden text-ellipsis cursor-help"
-        title={transaction.remarks}
-      >
-        📝 {transaction.remarks}
-      </p>
-    ) : (
-      <span className="text-xs text-gray-400 whitespace-nowrap">
-        No remarks
-      </span>
-    )}
-  </td>
-)}
-
+                      {visibleColumns.remarks && (
+                        <td className="px-3 py-3 text-sm overflow-hidden">
+                          {transaction.remarks ? (
+                            <p
+                              className="text-blue-600 italic truncate whitespace-nowrap overflow-hidden cursor-help"
+                              title={transaction.remarks}
+                            >
+                              {transaction.remarks}
+                            </p>
+                          ) : (
+                            <span className="text-xs text-gray-400 whitespace-nowrap">
+                              No remarks
+                            </span>
+                          )}
+                        </td>
+                      )}
                       {visibleColumns.source && (
-                        <td className="px-3 py-4 whitespace-nowrap text-sm">
-                          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        <td className="px-3 py-3 whitespace-nowrap text-sm">
+                          <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${
                             transaction.transactionSource === 'MANUAL'
                               ? 'bg-blue-100 text-blue-800 border border-blue-200'
                               : 'bg-green-100 text-green-800 border border-green-200'
                           }`}>
-                            {transaction.transactionSource === 'MANUAL' ? '✏️ Manual' : '🏦 Imported'}
+                            {transaction.transactionSource === 'MANUAL' ? 'Manual' : 'Imported'}
                           </span>
                         </td>
                       )}

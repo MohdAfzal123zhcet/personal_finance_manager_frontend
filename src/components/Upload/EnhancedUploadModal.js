@@ -33,6 +33,7 @@ const EnhancedUploadModal = ({ isOpen, onClose, onUploadSuccess, accounts = null
     const [showPDFPasswordModal, setShowPDFPasswordModal] = useState(false);
     const [pdfPasswordError, setPdfPasswordError] = useState('');
     const [isPDFFile, setIsPDFFile] = useState(false);
+    const [isImageFile, setIsImageFile] = useState(false);
     const [pdfPassword, setPdfPassword] = useState(''); // Store the successful PDF password
 
     const fileInputRef = useRef(null);
@@ -56,11 +57,14 @@ const EnhancedUploadModal = ({ isOpen, onClose, onUploadSuccess, accounts = null
         setError('');
         
         if (file) {
-            if (file.name.toLowerCase().endsWith('.xls') ||
-                file.name.toLowerCase().endsWith('.xlsx') ||
-                file.name.toLowerCase().endsWith('.pdf')) {
+            const fileName = file.name.toLowerCase();
+            const isValidFile = fileName.endsWith('.xls') || fileName.endsWith('.xlsx') ||
+                fileName.endsWith('.pdf') || fileName.endsWith('.jpg') ||
+                fileName.endsWith('.jpeg') || fileName.endsWith('.png');
+            if (isValidFile) {
                 setSelectedFile(file);
-                setIsPDFFile(file.name.toLowerCase().endsWith('.pdf'));
+                setIsPDFFile(fileName.endsWith('.pdf'));
+                setIsImageFile(fileName.endsWith('.jpg') || fileName.endsWith('.jpeg') || fileName.endsWith('.png'));
                 // Reset preview state when new file is selected
                 setExcelPreview(null);
                 console.log('🔍 DEBUG: File selected, will auto-analyze when account is also selected');
@@ -71,7 +75,7 @@ const EnhancedUploadModal = ({ isOpen, onClose, onUploadSuccess, accounts = null
                     setTimeout(() => generateFilePreview(file), 100);
                 }
             } else {
-                setError('Please select a valid file (.xls, .xlsx, or .pdf)');
+                setError('Please select a valid file (.xls, .xlsx, .pdf, .jpg, .jpeg, or .png)');
                 setSelectedFile(null);
                 setExcelPreview(null);
             }
@@ -314,8 +318,23 @@ const EnhancedUploadModal = ({ isOpen, onClose, onUploadSuccess, accounts = null
             let response;
             let previewData;
 
+            // Handle Image files (JPG/PNG) - Gemini Vision AI
+            const fileNameLower = file.name.toLowerCase();
+            if (fileNameLower.endsWith('.jpg') || fileNameLower.endsWith('.jpeg') || fileNameLower.endsWith('.png')) {
+                console.log('🖼️ Detected image file - using Gemini Vision AI...');
+                try {
+                    response = await transactionAPI.previewImage(formData);
+                    previewData = response.data;
+                    previewData.isPDF = true; // Treat like PDF for column mapping flow
+                    previewData.isImageAI = true;
+                    console.log('✅ Image AI preview successful - found', previewData?.totalRows, 'transactions');
+                } catch (imageApiError) {
+                    console.log('❌ Image AI preview failed:', imageApiError.message);
+                    throw imageApiError;
+                }
+            }
             // Handle PDF files
-            if (file.name.toLowerCase().endsWith('.pdf')) {
+            else if (file.name.toLowerCase().endsWith('.pdf')) {
                 console.log('📄 Detected PDF file - checking password protection first...');
                 
                 // First, check if PDF requires password (only if no password provided)
@@ -712,7 +731,7 @@ const EnhancedUploadModal = ({ isOpen, onClose, onUploadSuccess, accounts = null
                                     <input
                                         ref={fileInputRef}
                                         type="file"
-                                        accept=".xls,.xlsx,.pdf,*"
+                                        accept=".xls,.xlsx,.pdf,.jpg,.jpeg,.png"
                                         onChange={handleFileSelect}
                                         disabled={uploading || loadingPreview}
                                         className="w-full p-3 border border-gray-300 rounded-lg text-sm file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -724,8 +743,8 @@ const EnhancedUploadModal = ({ isOpen, onClose, onUploadSuccess, accounts = null
                                     <div className="flex items-center gap-3 p-4 bg-blue-50 border border-blue-200 rounded-lg">
                                         <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
                                         <div className="flex flex-col">
-                                            <span className="text-blue-800 font-medium">Analyzing Excel file structure...</span>
-                                            <span className="text-blue-600 text-sm mt-1">This may take a moment for large files</span>
+                                            <span className="text-blue-800 font-medium">{isImageFile ? 'AI is analyzing your statement image...' : isPDFFile ? 'Analyzing PDF structure...' : 'Analyzing Excel file structure...'}</span>
+                                            <span className="text-blue-600 text-sm mt-1">{isImageFile ? 'Gemini Vision AI is extracting transactions' : 'This may take a moment for large files'}</span>
                                         </div>
                                     </div>
                                 )}

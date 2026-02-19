@@ -62,7 +62,9 @@ const ComprehensiveEditModal = ({
     date: '',
     description: '',
     accountId: '',
-    isCashTransaction: true
+    isCashTransaction: true,
+    isExpense: true,
+    isIncome: false
   });
 
   const [errors, setErrors] = useState({});
@@ -89,7 +91,9 @@ const ComprehensiveEditModal = ({
           })(), // Today's date (timezone-safe)
           description: '',
           accountId: '',
-          isCashTransaction: true
+          isCashTransaction: true,
+          isExpense: true,
+          isIncome: false
         });
         setErrors({});
         setIsSubmitting(false);
@@ -117,7 +121,10 @@ const ComprehensiveEditModal = ({
           date: transaction.transactionDateTime ? convertToDateString(transaction.transactionDateTime) : '',
           description: transaction.description || '',
           accountId: transaction.accountId || '',
-          isCashTransaction: isCash
+          isCashTransaction: isCash,
+          // Preserve actual expense/income flags from transaction
+          isExpense: transaction.isExpense !== undefined ? transaction.isExpense : !isCredit,
+          isIncome: transaction.isIncome !== undefined ? transaction.isIncome : isCredit
         });
         
         setErrors({});
@@ -201,9 +208,9 @@ const ComprehensiveEditModal = ({
           type: formData.type,
           date: formData.date,
           description: formData.description,
-          // Send boolean flags based on transaction type
-          isExpense: formData.type === 'expense',
-          isIncome: formData.type === 'income'
+          // Preserve actual expense/income flags (only changed if user explicitly toggles type)
+          isExpense: formData.isExpense,
+          isIncome: formData.isIncome
         };
 
         // Add account selection only for manual transactions
@@ -260,8 +267,13 @@ const ComprehensiveEditModal = ({
 
   const handleInputChange = (field, value) => {
     const updates = { [field]: value };
-    
-    
+
+    // When user explicitly changes type, update expense/income flags
+    if (field === 'type') {
+      updates.isExpense = value === 'expense';
+      updates.isIncome = value === 'income';
+    }
+
     // When switching to cash transaction, clear account selection
     if (field === 'isCashTransaction' && value === true) {
       updates.accountId = '';

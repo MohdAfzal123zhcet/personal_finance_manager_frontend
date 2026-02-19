@@ -185,6 +185,27 @@ export const transactionAPI = {
     });
   },
 
+  // Preview image statement (Gemini Vision AI)
+  previewImage: (formData) => {
+    return api.post('/api/transactions/preview-image', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      timeout: 90000, // 90 seconds for AI image analysis
+    });
+  },
+
+  // Upload image statement (Gemini Vision AI)
+  uploadImageStatement: (formData, onUploadProgress) => {
+    return api.post('/api/transactions/upload-image', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+      onUploadProgress: onUploadProgress,
+      timeout: 120000, // 120 seconds for AI image processing
+    });
+  },
+
   // Check if PDF requires password
   checkPDFPassword: (formData) => {
     return api.post('/api/transactions/check-pdf-password', formData, {
