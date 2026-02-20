@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { FileSpreadsheet, Eye, Plus, Square, CheckSquare, Tag, Trash2, Download } from 'lucide-react';
 import TransactionSearchBar from './TransactionSearchBar';
 import { exportTransactionsToExcel } from '../utils/excelExport';
@@ -52,6 +52,29 @@ const ResponsiveTransactionTable = ({
   const [sortDirection, setSortDirection] = useState('desc'); // 'asc' or 'desc'
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(100); // Show 100 transactions per page by default
+
+  // Custom tooltip state
+  const [tooltip, setTooltip] = useState({ show: false, text: '', x: 0, y: 0 });
+  const tooltipTimeout = useRef(null);
+
+  const showTooltip = useCallback((e, text) => {
+    if (!text) return;
+    clearTimeout(tooltipTimeout.current);
+    const rect = e.currentTarget.getBoundingClientRect();
+    tooltipTimeout.current = setTimeout(() => {
+      setTooltip({
+        show: true,
+        text,
+        x: rect.left + rect.width / 2,
+        y: rect.top - 6,
+      });
+    }, 300);
+  }, []);
+
+  const hideTooltip = useCallback(() => {
+    clearTimeout(tooltipTimeout.current);
+    setTooltip(prev => ({ ...prev, show: false }));
+  }, []);
 
 
   const toggleColumn = (column) => {
@@ -559,7 +582,8 @@ const ResponsiveTransactionTable = ({
                         <td className="px-3 py-3 text-sm text-gray-900 overflow-hidden">
                           <p
                             className="font-medium truncate whitespace-nowrap overflow-hidden cursor-help"
-                            title={transaction.description}
+                            onMouseEnter={(e) => showTooltip(e, transaction.description)}
+                            onMouseLeave={hideTooltip}
                           >
                             {transaction.description || 'No description'}
                           </p>
@@ -575,14 +599,16 @@ const ResponsiveTransactionTable = ({
                           {(transaction.debitAmount && transaction.debitAmount > 0) ? (
                             <span
                               className="text-red-600 font-medium block truncate cursor-help"
-                              title={formatCurrency(transaction.debitAmount)}
+                              onMouseEnter={(e) => showTooltip(e, `- ${formatCurrency(transaction.debitAmount)}`)}
+                              onMouseLeave={hideTooltip}
                             >
                               -{formatCurrency(transaction.debitAmount)}
                             </span>
                           ) : (transaction.creditAmount && transaction.creditAmount > 0) ? (
                             <span
                               className="text-green-600 font-medium block truncate cursor-help"
-                              title={formatCurrency(transaction.creditAmount)}
+                              onMouseEnter={(e) => showTooltip(e, `+ ${formatCurrency(transaction.creditAmount)}`)}
+                              onMouseLeave={hideTooltip}
                             >
                               +{formatCurrency(transaction.creditAmount)}
                             </span>
@@ -606,7 +632,8 @@ const ResponsiveTransactionTable = ({
                                   ? 'text-gray-500 line-through'
                                   : 'text-gray-700'
                               }`}
-                              title={category.name}
+                              onMouseEnter={(e) => showTooltip(e, category.name)}
+                              onMouseLeave={hideTooltip}
                             >
                               {category.name}
                             </span>
@@ -673,7 +700,6 @@ const ResponsiveTransactionTable = ({
                                 </div>
                                 <span
                                   className="ml-2 text-xs text-gray-500 whitespace-nowrap"
-                                  title={toggleLabel}
                                 >
                                   {savingToggleIds.has(transaction.id) ? 'Saving...' : toggleLabel}
                                 </span>
@@ -687,7 +713,8 @@ const ResponsiveTransactionTable = ({
                           {transaction.remarks ? (
                             <p
                               className="text-blue-600 italic truncate whitespace-nowrap overflow-hidden cursor-help"
-                              title={transaction.remarks}
+                              onMouseEnter={(e) => showTooltip(e, transaction.remarks)}
+                              onMouseLeave={hideTooltip}
                             >
                               {transaction.remarks}
                             </p>
@@ -820,6 +847,27 @@ const ResponsiveTransactionTable = ({
             >
               Next
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Custom Styled Tooltip */}
+      {tooltip.show && (
+        <div
+          style={{
+            position: 'fixed',
+            left: tooltip.x,
+            top: tooltip.y,
+            transform: 'translate(-50%, -100%)',
+            zIndex: 9999,
+          }}
+          className="pointer-events-none"
+        >
+          <div className="bg-gray-900 text-white text-sm px-4 py-2.5 rounded-lg shadow-xl max-w-sm break-words leading-relaxed">
+            {tooltip.text}
+          </div>
+          <div className="flex justify-center">
+            <div className="w-2.5 h-2.5 bg-gray-900 transform rotate-45 -mt-1.5"></div>
           </div>
         </div>
       )}
